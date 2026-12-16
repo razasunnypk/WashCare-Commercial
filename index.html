@@ -97,7 +97,7 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:12px}
 .sig{text-align:center;min-width:55mm}
 .sig img{max-height:22mm;max-width:55mm}
-.sig div{border-top:1px solid #333;padding-top:3px;margin-top:4px}
+.sig .sl{border-top:1px solid #333;padding-top:3px;margin-top:4px}
 .small{font-size:10.5px;color:#444}
 @media print{
   @page{size:A4;margin:8mm}
@@ -256,7 +256,7 @@ function bankBlock(c){const b=bankFor(c);if(!b||c&&c.bankId=='none')return'';
  const rows=[['Account Name',b.holder],['Bank',b.bank],['Currency',b.currency],['SWIFT Code',b.swift],['Account Number',b.acc],['IBAN',b.iban]].filter(r=>String(r[1]||'').trim());
  if(!rows.some(r=>r[0]=='Account Number'||r[0]=='IBAN'))return'';
  return `<div class="dsec"><h4>Bank Details</h4>${rows.map(r=>`${r[0]}: ${esc(String(r[1]).trim())}`).join('<br>')}</div>`}
-function sigBlock(label){const s=db.settings;return `<div class="sig">${s.signature?`<img src="${s.signature}" alt="">`:'<div style="height:16mm"></div>'}<div>${esc(label)}</div></div>`}
+function sigBlock(label,blank){const s=db.settings;return `<div class="sig">${s.signature&&!blank?`<img src="${s.signature}" alt="">`:'<div style="height:16mm"></div>'}<div class="sl">${esc(label)}</div></div>`}
 function dnHTML(c,from,to){
  const s=db.settings,E=db.entries[c.id]||{},days=dateRange(from,to),tot={};c.items.forEach(i=>tot[i.key]=0);
  const rows=days.map((d,k)=>{const e=E[d];return `<tr><td>${String(k+1).padStart(2,'0')}</td><td>${dmy(d)}</td>${c.items.map(i=>{if(!e)return'<td></td>';const v=+(e[i.key]||0);tot[i.key]+=v;return `<td>${v}</td>`}).join('')}</tr>`}).join('');
@@ -266,7 +266,8 @@ function dnHTML(c,from,to){
  <div class="dmeta"><div>Client's Name: <b>${esc(c.name)}</b></div>${full?`<div>Month: <b>${MON[fm-1]}</b> &nbsp; Year: <b>${fy}</b></div>`:`<div>Period: <b>${dmy(from)} – ${dmy(to)}</b></div>`}</div>
  <table class="pt dn" style="${c.items.length>9?'font-size:10px':''}"><thead><tr><th>No</th><th>Date</th>${c.items.map(i=>`<th>${lineHead(c,i)}</th>`).join('')}</tr></thead>
  <tbody>${rows}<tr class="tot"><td colspan="2">Total</td>${c.items.map(i=>`<td>${tot[i.key]}</td>`).join('')}</tr></tbody></table>
- <div class="foot"><div class="dsec"><h4>Management</h4>${esc(s.dnNote)}<div class="small" style="margin-top:6px">WhatsApp: ${esc(s.whatsapp)} · Call: ${esc(s.phone2||s.phone)} · ${esc(s.email)} · ${esc(s.website)}</div></div>${sigBlock('Received by (client)')}</div></div>`;
+ <div class="foot"><div class="dsec"><h4>Management</h4>${esc(s.dnNote)}<div class="small" style="margin-top:6px">${[s.whatsapp&&'WhatsApp: '+s.whatsapp,(s.phone2||s.phone)&&'Call: '+(s.phone2||s.phone),s.email,s.website].filter(Boolean).map(esc).join(' · ')}</div></div></div>
+ <div class="foot" style="margin-top:6px"><div></div><div style="display:flex;gap:14mm">${sigBlock('Delivered by ('+s.name.replace(/ (LLC|L\.L\.C\.?)$/i,'')+')')}${sigBlock("Received by (client) — name & sign",true)}</div></div></div>`;
 }
 function printDN(cid,from,to){const c=client(cid);preview(dnHTML(c,from,to),`${c.name} Delivery Note ${periodLabel(from,to)}`)}
 function invHTML(inv){
