@@ -144,16 +144,103 @@ function defaultDB(){return{
 
 let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!db||!db.settings)db=defaultDB();
-(function migrate(){const s=db.settings;if(!Array.isArray(s.banks)){s.banks=[];if(s.bankAcc||s.iban)s.banks.push({id:'b1',label:s.bankName||'Bank',holder:s.bankHolder||'',bank:s.bankName||'',acc:s.bankAcc||'',iban:s.iban||''});s.defaultBank=s.banks[0]?.id||'';['bankHolder','bankName','bankAcc','iban'].forEach(k=>delete s[k])}
+function migrate(){const s=db.settings;if(!Array.isArray(s.banks)){s.banks=[];if(s.bankAcc||s.iban)s.banks.push({id:'b1',label:s.bankName||'Bank',holder:s.bankHolder||'',bank:s.bankName||'',acc:s.bankAcc||'',iban:s.iban||''});s.defaultBank=s.banks[0]?.id||'';['bankHolder','bankName','bankAcc','iban'].forEach(k=>delete s[k])}
  s.banks.forEach(b=>{if(b.currency==null)b.currency='AED';if(b.swift==null)b.swift=''});
  if(!s.services)s.services='Wash & Fold\nWash & Press\nDry Clean\nPress Only';
  db.clients.forEach(c=>c.items.forEach(i=>{i.key=i.key||i.itemId;i.service=i.service||'Wash & Fold'}));
- db.invoices.forEach(v=>v.lines.forEach(l=>{if(l.itemId&&!l.key)l.key=l.itemId;l.service=l.service||'Wash & Fold'}));})();
+ db.invoices.forEach(v=>v.lines.forEach(l=>{if(l.itemId&&!l.key)l.key=l.itemId;l.service=l.service||'Wash & Fold'}));}
+migrate();
 function services(){return lines2arr(db.settings.services)}
 const multiSvc=c=>new Set(c.items.map(i=>i.service)).size>1;
 const lineLabel=(c,it)=>itemName(it.itemId)+(multiSvc(c)?' – '+it.service:'');
 const lineHead=(c,it)=>esc(itemName(it.itemId))+(multiSvc(c)?`<br><small style="font-weight:400;opacity:.9">${esc(it.service)}</small>`:'');
-function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Could not save on this device: '+e.message)}}
+function localSave(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Could not save on this device: '+e.message)}}
+let _st=null;function save(){localSave();if(cloudOn()&&CL.sess){clearTimeout(_st);_st=setTimeout(()=>sync(false),700);setSync('● Unsaved changes…')}}
+
+/* ---------- cloud sync (Supabase) ---------- */
+// Optional: paste your Supabase URL and anon key here once, so every device only needs email + password.
+const DEFAULT_SUPA_URL='';
+const DEFAULT_SUPA_KEY='';
+const CK='wc_commercial_cloud',SEP='\u0001';
+let CL;try{CL=JSON.parse(localStorage.getItem(CK))}catch(e){}
+CL=CL||{url:'',key:'',sess:null,snap:null,email:'',last:''};
+if(!CL.url&&DEFAULT_SUPA_URL){CL.url=DEFAULT_SUPA_URL;CL.key=DEFAULT_SUPA_KEY}
+function clSave(){try{localStorage.setItem(CK,JSON.stringify(CL))}catch(e){}}
+const cloudOn=()=>!!(CL.url&&CL.key);
+const base=()=>CL.url.trim().replace(/\/+$/,'');
+let syncMsg='';function setSync(m){syncMsg=m;const h=$('#hdr');if(h)h.textContent=cloudOn()&&CL.sess?m:''}
+function toRecords(d){const r={},put=(c,id,v)=>r[c+SEP+id]=JSON.stringify(v);
+ const st={...d.settings};delete st.lastBackup;put('settings','main',st);
+ d.items.forEach((x,i)=>put('items',x.id,{...x,ord:i}));d.clients.forEach((x,i)=>put('clients',x.id,{...x,ord:i}));
+ for(const cid in d.entries)for(const dt in d.entries[cid])put('entries',cid+'|'+dt,{cid,date:dt,q:d.entries[cid][dt]});
+ d.invoices.forEach(x=>put('invoices',x.id,x));d.payments.forEach(x=>put('payments',x.id,x));return r}
+function fromRecords(rows){const d={settings:null,items:[],clients:[],entries:{},invoices:[],payments:[]};
+ rows.forEach(({coll,data})=>{if(coll=='settings')d.settings=data;else if(coll=='entries')(d.entries[data.cid]=d.entries[data.cid]||{})[data.date]=data.q;else if(d[coll])d[coll].push(data)});
+ ['items','clients'].forEach(k=>{d[k].sort((a,b)=>(a.ord||0)-(b.ord||0));d[k].forEach(x=>delete x.ord)});
+ if(!d.settings)d.settings=defaultDB().settings;d.settings.lastBackup=db&&db.settings?db.settings.lastBackup:'';return d}
+async function api(path,opt={},retry=true){
+ const h={apikey:CL.key,'Content-Type':'application/json',...(opt.headers||{})};if(CL.sess)h.Authorization='Bearer '+CL.sess.access_token;
+ const r=await fetch(base()+path,{...opt,headers:h});
+ if(r.status==401&&retry&&CL.sess&&CL.sess.refresh_token&&await refreshSess())return api(path,opt,false);
+ const t=await r.text();if(!r.ok){const e=new Error(t||r.statusText);e.status=r.status;throw e}return t?JSON.parse(t):null}
+async function authCall(grant,body){const r=await fetch(base()+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:CL.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Login failed');CL.sess={access_token:j.access_token,refresh_token:j.refresh_token};if(j.user&&j.user.email)CL.email=j.user.email;clSave()}
+async function refreshSess(){try{await authCall('refresh_token',{refresh_token:CL.sess.refresh_token});return true}catch(e){CL.sess=null;clSave();render();return false}}
+async function pullAll(){let rows=[],off=0;for(;;){const p=await api(`/rest/v1/com_records?select=coll,id,data&order=coll.asc,id.asc&limit=1000&offset=${off}`);rows=rows.concat(p);if(p.length<1000)break;off+=1000}return rows}
+async function pushDiff(){
+ const cur=toRecords(db),snap=CL.snap||{},up=[],del={};
+ for(const k in cur)if(snap[k]!==cur[k])up.push(k);
+ for(const k in snap)if(!(k in cur)){const[c,id]=k.split(SEP);(del[c]=del[c]||[]).push(id)}
+ const now=new Date().toISOString();
+ for(let i=0;i<up.length;i+=400){const ch=up.slice(i,i+400);
+  await api('/rest/v1/com_records?on_conflict=coll,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(k=>{const[c,id]=k.split(SEP);return{coll:c,id,data:JSON.parse(cur[k]),updated_at:now}}))});
+  ch.forEach(k=>snap[k]=cur[k]);CL.snap=snap;clSave()}
+ for(const c in del)for(let i=0;i<del[c].length;i+=80){const ids=del[c].slice(i,i+80);
+  await api(`/rest/v1/com_records?coll=eq.${encodeURIComponent(c)}&id=in.(${encodeURIComponent(ids.map(x=>'"'+x+'"').join(','))})`,{method:'DELETE'});
+  ids.forEach(id=>delete snap[c+SEP+id]);CL.snap=snap;clSave()}
+ return up.length}
+let syncing=false,syncAgain=false;
+async function sync(pull){
+ if(!cloudOn()||!CL.sess)return;if(!navigator.onLine){setSync('⚠ Offline — saved on this device, will sync later');return}
+ if(syncing){syncAgain=true;return}syncing=true;setSync('⟳ Syncing…');
+ try{await pushDiff();
+  if(pull){const rows=await pullAll(),nd=fromRecords(rows),rr=toRecords(nd),lr=toRecords(db);
+   const same=Object.keys(rr).length==Object.keys(lr).length&&Object.keys(rr).every(k=>rr[k]===lr[k]);
+   CL.snap=rr;clSave();
+   if(!same){db=nd;migrate();localSave();const busy=S.draft||S.editC||$('#rcv').style.display=='flex'||$('#pv').style.display=='block'||(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName));if(!busy)render()}}
+  CL.last=new Date().toISOString();clSave();setSync('✓ Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+ }catch(e){if(e.status==401){CL.sess=null;clSave();render()}setSync('⚠ Not synced — saved on this device, will retry');console.warn(e)}
+ finally{syncing=false;if(syncAgain){syncAgain=false;sync(false)}}}
+async function connectCloud(){
+ const url=$('#cl_url').value.trim(),key=$('#cl_key').value.trim(),em=$('#cl_em').value.trim(),pw=$('#cl_pw').value;
+ if(!/^https:\/\/.+/.test(url)||!key||!em||!pw)return alert('Fill Supabase URL, anon key, email and password.');
+ CL.url=url;CL.key=key;clSave();await doLogin(em,pw,true);
+}
+async function doLogin(em,pw,first){
+ const btn=document.activeElement;if(btn)btn.disabled=true;
+ try{await authCall('password',{email:em,password:pw});
+  const ok=await api('/rest/v1/com_allowed?select=email');
+  if(!ok.length){CL.sess=null;clSave();throw new Error('This email ('+em+') is not allowed. Add it in Supabase → Table Editor → com_allowed.')}
+  const rows=await pullAll();
+  if(!rows.length){CL.snap={};clSave();await sync(false);toast('Connected — data on this device uploaded to cloud')}
+  else{const hasLocal=db.clients.length||db.invoices.length;const prevSnap=CL.snap&&Object.keys(CL.snap).length;
+   if(hasLocal&&!prevSnap&&!confirm(`Cloud already has data (${rows.length} records).\n\nOK = load cloud data on this device (data on this device will be replaced — download a backup first if unsure).\nCancel = log out.`)){CL.sess=null;clSave();render();return}
+   if(prevSnap)await pushDiff();
+   const r2_=prevSnap?await pullAll():rows;db=fromRecords(r2_);migrate();localSave();CL.snap=toRecords(db);clSave();toast('Connected — cloud data loaded')}
+  CL.last=new Date().toISOString();clSave();setSync('✓ Synced');render();
+ }catch(e){alert('Could not connect: '+e.message.slice(0,300))}finally{if(btn)btn.disabled=false}
+}
+async function logoutCloud(){if(!confirm('Log out on this device? Data stays safe in the cloud.'))return;try{await pushDiff()}catch(e){if(!confirm('Some changes are not uploaded yet (no internet?). Log out anyway and lose them?'))return}
+ CL.sess=null;CL.snap=null;clSave();localStorage.removeItem(K);db=defaultDB();migrate();render()}
+function disconnectCloud(){if(!confirm('Stop cloud sync on this device? Data stays on this device only.'))return;CL={url:'',key:'',sess:null,snap:null,email:'',last:''};clSave();render()}
+function loginView(){return card(`<h3>Login</h3><p class="muted">Washcare Commercial Billing — cloud sync is on for this device.</p><div class="row"><label>Email<input id="lg_em" type="email" value="${esc(CL.email)}" style="width:240px"></label><label>Password<input id="lg_pw" type="password" style="width:200px" onkeydown="if(event.key=='Enter')doLogin($('#lg_em').value.trim(),this.value)"></label><button class="btn" onclick="doLogin($('#lg_em').value.trim(),$('#lg_pw').value)">Login</button></div><p class="muted" style="margin-top:14px"><a href="#" onclick="disconnectCloud();return false">Use without cloud on this device</a></p>`)}
+function cloudCard(){
+ if(cloudOn()&&CL.sess)return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--ok)">ON</span></h3><p>Logged in as <b>${esc(CL.email)}</b>. ${syncMsg}${CL.last?' · Last sync '+new Date(CL.last).toLocaleString('en-GB'):''}</p><p class="muted">Every change is saved on this device first and uploaded automatically. If internet is off, it uploads when internet comes back.</p><div class="row"><button class="btn" onclick="sync(true).then(()=>{render();toast('Synced')})">⟳ Sync now</button><button class="btn g" onclick="logoutCloud()">Log out</button><button class="btn r s" onclick="disconnectCloud()">Turn off cloud on this device</button></div>`);
+ return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--m)">OFF</span></h3><p class="muted">Connect once per device. Use your main Washcare app's Supabase URL and <b>anon</b> key (never the service_role key). The email must be listed in the com_allowed table.</p>
+ <div class="row"><label>Supabase URL<input id="cl_url" value="${esc(CL.url||DEFAULT_SUPA_URL)}" placeholder="https://xxxx.supabase.co" style="width:280px"></label><label>Anon key<input id="cl_key" value="${esc(CL.key||DEFAULT_SUPA_KEY)}" style="width:280px"></label><label>Email<input id="cl_em" type="email" value="${esc(CL.email)}" style="width:220px"></label><label>Password<input id="cl_pw" type="password" style="width:180px"></label><button class="btn" onclick="connectCloud()">Connect</button></div>`);
+}
+window.addEventListener('online',()=>sync(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')sync(true)});
+setInterval(()=>sync(true),120000);
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1800)}
 
 let S={tab:'entry',cid:'',mode:'month',date:today(),month:today().slice(0,7),draft:null,invF:'',soaCid:'',soaFrom:'',soaTo:'',soaUnpaid:false,repY:new Date().getFullYear(),repC:'',payF:'',editC:null};
@@ -190,10 +277,11 @@ const TABS=[['entry','Daily Entry'],['inv','Invoices'],['pay','Payments'],['soa'
 function go(t){S.tab=t;render();window.scrollTo(0,0)}
 function render(){
  $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
- let h='';
- const lb=db.settings.lastBackup;
+ let h='';setSync(syncMsg);
+ if(cloudOn()&&!CL.sess){$('#app').innerHTML=loginView();return}
+ const lb=db.settings.lastBackup,cl=cloudOn()&&CL.sess;
  const hasData=db.clients.length||db.invoices.length;
- if(hasData&&(!lb||(Date.now()-new Date(lb).getTime())>7*864e5))h+=`<div class="banner">Data is saved only in this browser on this device. ${lb?'Last backup: '+dmy(lb.slice(0,10)):'No backup yet'}. <button class="btn s" onclick="exportJSON()">Download backup now</button></div>`;
+ if(hasData&&(!lb||(Date.now()-new Date(lb).getTime())>(cl?30:7)*864e5))h+=`<div class="banner">${cl?'Cloud sync is on, but the free plan has no automatic backups. Monthly backup recommended.':'Data is saved only in this browser on this device.'} ${lb?'Last backup: '+dmy(lb.slice(0,10)):'No backup yet'}. <button class="btn s" onclick="exportJSON()">Download backup now</button></div>`;
  h+=({entry:rEntry,inv:rInv,pay:rPay,soa:rSOA,rep:rRep,clients:rClients,set:rSet})[S.tab]();
  $('#app').innerHTML=h;
  if(S.tab=='entry'&&S.mode=='day')dayTot();
@@ -491,7 +579,7 @@ function delClient(id){const c=client(id);const n=db.invoices.filter(i=>i.client
 /* ---------- settings ---------- */
 function rSet(){
  const s=db.settings,f=(k,l,w)=>`<label>${l}<input value="${esc(s[k])}" onchange="setS('${k}',this.value)" style="width:${w||220}px"></label>`;
- return card(`<h3>Company details (shown on all 3 PDFs)</h3><div class="row">${f('name','Company name',280)}${f('address','Address',300)}${f('phone','Phone 1',140)}${f('phone2','Phone 2',140)}${f('whatsapp','WhatsApp',140)}${f('email','Email')}${f('website','Website')}${f('trn','Company TRN (VAT no.)',200)}</div>
+ return cloudCard()+card(`<h3>Company details (shown on all 3 PDFs)</h3><div class="row">${f('name','Company name',280)}${f('address','Address',300)}${f('phone','Phone 1',140)}${f('phone2','Phone 2',140)}${f('whatsapp','WhatsApp',140)}${f('email','Email')}${f('website','Website')}${f('trn','Company TRN (VAT no.)',200)}</div>
   <div class="row" style="margin-top:12px"><label>Logo<input type="file" accept="image/*" onchange="upImg(this,'logo')"></label>${s.logo?`<img src="${s.logo}" style="height:60px"><button class="btn r s" onclick="setS('logo','');render()">Remove</button>`:''}
   <label>Signature / stamp<input type="file" accept="image/*" onchange="upImg(this,'signature')"></label>${s.signature?`<img src="${s.signature}" style="height:60px"><button class="btn r s" onclick="setS('signature','');render()">Remove</button>`:''}</div>`)
  +card(`<h3>Invoice settings</h3><div class="row">${f('prefix','Invoice prefix',100)}${f('nextNo','Next number',120)}${f('vat','VAT %',80)}${f('terms','Payment due (days)',120)}</div>
@@ -514,7 +602,7 @@ function setS(k,v){db.settings[k]=['vat','terms','nextNo'].includes(k)?(+v||0):v
 function upImg(inp,k){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/im.width);const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);setS(k,cv.toDataURL(k=='signature'?'image/png':'image/jpeg',.9));render()};im.src=r.result};r.readAsDataURL(f)}
 function exportJSON(){db.settings.lastBackup=new Date().toISOString();save();const b=new Blob([JSON.stringify(db)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`washcare-commercial-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);render()}
 function importJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.clients))throw new Error('Not a Washcare backup file');if(!confirm(`Restore backup with ${d.clients.length} clients and ${d.invoices.length} invoices? Current data on this device will be replaced.`))return;db=d;save();render();toast('Backup restored')}catch(e){alert('Restore failed: '+e.message)}};r.readAsText(f)}
-function resetAll(){if(prompt('Type ERASE to delete all data on this device')=='ERASE'){localStorage.removeItem(K);db=defaultDB();save();render()}}
+function resetAll(){if(prompt(cloudOn()&&CL.sess?'Cloud is ON — this will delete ALL data on every device. Type ERASE to continue':'Type ERASE to delete all data on this device')=='ERASE'){localStorage.removeItem(K);db=defaultDB();save();render()}}
 function loadDemo(){
  if(db.clients.some(c=>c.name=='Embody Fitness LTD'))return alert('Demo client already exists.');
  const id=n=>db.items.find(i=>i.name==n)?.id;
@@ -527,6 +615,7 @@ function loadDemo(){
 }
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closePv();$('#rcv').style.display='none'}});
 render();
+if(cloudOn()&&CL.sess)sync(true);
 </script>
 </body>
 </html>
