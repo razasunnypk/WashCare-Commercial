@@ -58,6 +58,13 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 .kpi b{display:block;font-size:18px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:50}
 .banner{background:#fff6e0;border:1px solid #f0d58a;color:#7a5a00;padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:14px}
+#rcv{display:none;position:fixed;inset:0;background:rgba(20,30,40,.55);z-index:45;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
+#rcv .box{background:#fff;border-radius:12px;max-width:460px;width:100%;padding:18px}
+#rcv h3{margin:0 0 4px}
+.mbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.mbtn button{border:2px solid var(--ln);background:#fff;border-radius:9px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+.mbtn button.on{border-color:var(--b);background:#e8f2fb;color:var(--b)}
+.big{font-size:22px!important;font-weight:700;text-align:right;width:100%}
 /* preview overlay */
 #pv{display:none;position:fixed;inset:0;background:#5d6773;z-index:40;overflow:auto}
 #pv .bar{position:sticky;top:0;background:#1d2733;color:#fff;display:flex;gap:8px;padding:10px;align-items:center;z-index:2}
@@ -107,7 +114,7 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 <nav id="nav"></nav>
 <main id="app"></main>
 <div id="pv"><div class="bar"><span id="pvt"></span><button class="btn" onclick="window.print()">Print / Save PDF</button><button class="btn g" onclick="closePv()">Close</button></div><div id="print"></div></div>
-<div id="toast"></div>
+<div id="rcv"></div><div id="toast"></div>
 <script>
 const LOGO="data:image/jpeg;base64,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";
 const K='wc_commercial_v1';
@@ -129,7 +136,7 @@ function lines2arr(s){return String(s||'').split('\n').map(x=>x.trim()).filter(B
 
 function defaultDB(){return{
  settings:{name:'Washcare Laundry Services LLC',address:'West Avenue, Dubai Marina, Dubai, UAE',phone:'0559944375',phone2:'0543843664',whatsapp:'0559944375',email:'support@washcare.ae',website:'www.washcare.ae',trn:'',vat:5,prefix:'INV',nextNo:74484,terms:7,
-  banks:[{id:'b1',label:'Mashreq - Raza',holder:'Raza Muhammad Basheer Muhammad',bank:'Mashreq Bank',acc:'019120097565',iban:'AE200330000019120097565'}],defaultBank:'b1',
+  banks:[{id:'b1',label:'Mashreq - Raza',holder:'Raza Muhammad Basheer Muhammad',bank:'Mashreq Bank',currency:'AED',swift:'',acc:'019120097565',iban:'AE200330000019120097565'}],defaultBank:'b1',
   logo:LOGO,signature:'',service:'Wash & Fold Service',services:'Wash & Fold\nWash & Press\nDry Clean\nPress Only',serviceDesc:'All items were professionally processed as per standard hygiene and quality procedures.',
   notes:'Kindly review and confirm the quantities.\nAny discrepancies should be reported within 24 hours.\nWe appreciate your continued trust in Washcare Laundry.',
   dnNote:'Kindly review and confirm the count listed above.',payOpts:'Cash\nBank Transfer\nBank Cheque',lastBackup:''},
@@ -138,6 +145,7 @@ function defaultDB(){return{
 let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!db||!db.settings)db=defaultDB();
 (function migrate(){const s=db.settings;if(!Array.isArray(s.banks)){s.banks=[];if(s.bankAcc||s.iban)s.banks.push({id:'b1',label:s.bankName||'Bank',holder:s.bankHolder||'',bank:s.bankName||'',acc:s.bankAcc||'',iban:s.iban||''});s.defaultBank=s.banks[0]?.id||'';['bankHolder','bankName','bankAcc','iban'].forEach(k=>delete s[k])}
+ s.banks.forEach(b=>{if(b.currency==null)b.currency='AED';if(b.swift==null)b.swift=''});
  if(!s.services)s.services='Wash & Fold\nWash & Press\nDry Clean\nPress Only';
  db.clients.forEach(c=>c.items.forEach(i=>{i.key=i.key||i.itemId;i.service=i.service||'Wash & Fold'}));
  db.invoices.forEach(v=>v.lines.forEach(l=>{if(l.itemId&&!l.key)l.key=l.itemId;l.service=l.service||'Wash & Fold'}));})();
@@ -148,7 +156,7 @@ const lineHead=(c,it)=>esc(itemName(it.itemId))+(multiSvc(c)?`<br><small style="
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Could not save on this device: '+e.message)}}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1800)}
 
-let S={tab:'entry',cid:'',mode:'month',date:today(),month:today().slice(0,7),draft:null,invF:'',soaCid:'',soaFrom:'',soaTo:'',soaUnpaid:false,payF:'',editC:null};
+let S={tab:'entry',cid:'',mode:'month',date:today(),month:today().slice(0,7),draft:null,invF:'',soaCid:'',soaFrom:'',soaTo:'',soaUnpaid:false,repY:new Date().getFullYear(),repC:'',payF:'',editC:null};
 const client=id=>db.clients.find(c=>c.id==id);
 const itemName=id=>{const i=db.items.find(x=>x.id==id);return i?i.name:'(deleted item)'};
 const clientOpts=(sel,blank)=>(blank?`<option value="">${blank}</option>`:'')+db.clients.map(c=>`<option value="${c.id}" ${c.id==sel?'selected':''}>${esc(c.name)}</option>`).join('');
@@ -178,7 +186,7 @@ function entriesChanged(inv){
 }
 
 /* ---------- nav ---------- */
-const TABS=[['entry','Daily Entry'],['inv','Invoices'],['pay','Payments'],['soa','Statement (SOA)'],['clients','Clients & Items'],['set','Settings & Backup']];
+const TABS=[['entry','Daily Entry'],['inv','Invoices'],['pay','Payments'],['soa','Statement (SOA)'],['rep','Reports'],['clients','Clients & Items'],['set','Settings & Backup']];
 function go(t){S.tab=t;render();window.scrollTo(0,0)}
 function render(){
  $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
@@ -186,7 +194,7 @@ function render(){
  const lb=db.settings.lastBackup;
  const hasData=db.clients.length||db.invoices.length;
  if(hasData&&(!lb||(Date.now()-new Date(lb).getTime())>7*864e5))h+=`<div class="banner">Data is saved only in this browser on this device. ${lb?'Last backup: '+dmy(lb.slice(0,10)):'No backup yet'}. <button class="btn s" onclick="exportJSON()">Download backup now</button></div>`;
- h+=({entry:rEntry,inv:rInv,pay:rPay,soa:rSOA,clients:rClients,set:rSet})[S.tab]();
+ h+=({entry:rEntry,inv:rInv,pay:rPay,soa:rSOA,rep:rRep,clients:rClients,set:rSet})[S.tab]();
  $('#app').innerHTML=h;
  if(S.tab=='entry'&&S.mode=='day')dayTot();
 }
@@ -244,7 +252,10 @@ function gridTot(){const c=client(S.cid);if(!c)return;const[y,m]=S.month.split('
 /* ---------- documents ---------- */
 function docHead(title){const s=db.settings;return `<div class="dh">${s.logo?`<img src="${s.logo}" alt="">`:''}<div class="co"><b>${esc(s.name)}</b>${esc(s.address)}<br>${esc([s.phone,s.phone2].filter(Boolean).join(' | '))}<br>${esc(s.email)} &nbsp;·&nbsp; ${esc(s.website)}${s.trn?`<br>TRN: ${esc(s.trn)}`:''}</div></div><div class="dtitle">${title}</div>`}
 function bankFor(c){const s=db.settings;const id=(c&&c.bankId)||s.defaultBank;return s.banks.find(b=>b.id==id)||s.banks[0]}
-function bankBlock(c){const b=bankFor(c);if(!b||c&&c.bankId=='none')return'';return `<div class="dsec"><h4>Bank Details</h4>Account Holder Name: ${esc(b.holder)}<br>Bank Name: ${esc(b.bank)}<br>Account Number: ${esc(b.acc)}<br>IBAN: ${esc(b.iban)}</div>`}
+function bankBlock(c){const b=bankFor(c);if(!b||c&&c.bankId=='none')return'';
+ const rows=[['Account Name',b.holder],['Bank',b.bank],['Currency',b.currency],['SWIFT Code',b.swift],['Account Number',b.acc],['IBAN',b.iban]].filter(r=>String(r[1]||'').trim());
+ if(!rows.some(r=>r[0]=='Account Number'||r[0]=='IBAN'))return'';
+ return `<div class="dsec"><h4>Bank Details</h4>${rows.map(r=>`${r[0]}: ${esc(String(r[1]).trim())}`).join('<br>')}</div>`}
 function sigBlock(label){const s=db.settings;return `<div class="sig">${s.signature?`<img src="${s.signature}" alt="">`:'<div style="height:16mm"></div>'}<div>${esc(label)}</div></div>`}
 function dnHTML(c,from,to){
  const s=db.settings,E=db.entries[c.id]||{},days=dateRange(from,to),tot={};c.items.forEach(i=>tot[i.key]=0);
@@ -306,7 +317,7 @@ function rInv(){
  const Ls={};
  h+=card(`<h3>Invoices (${list.length})</h3><div class="scroll"><table class="t"><thead><tr><th>No</th><th>Client</th><th>Period</th><th>Date</th><th class="num">Total</th><th>Status</th><th></th></tr></thead><tbody>${list.map(i=>{const L=Ls[i.clientId]||(Ls[i.clientId]=ledger(i.clientId)),x=L.map[i.id],st=statusOf(x);const ch=entriesChanged(i);
   return `<tr><td><b>${esc(i.no)}</b></td><td>${esc(client(i.clientId)?.name||i.clientName)}</td><td>${periodLabel(i.from,i.to)}${ch?'<br><span class="warn">⚠ daily entries changed after this invoice</span>':''}</td><td>${dmy(i.date)}</td><td class="num">${f2(i.total)}</td><td><span class="pill ${pillCls(st)}">${st}</span>${x.paid>0&&x.due>0?`<br><span class="muted">due ${f2(x.due)}</span>`:''}</td>
-  <td style="white-space:nowrap"><button class="btn s" onclick="printInv('${i.id}')">PDF</button> <button class="btn g s" onclick="editInv('${i.id}')">Edit</button> <button class="btn r s" onclick="delInv('${i.id}')">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No invoices yet.</td></tr>'}</tbody></table></div>`);
+  <td style="white-space:nowrap">${x.due>0.004?`<button class="btn s" style="background:var(--ok)" onclick="openRcv('${i.clientId}','${i.id}')">Receive</button> `:''}<button class="btn s" onclick="printInv('${i.id}')">PDF</button> <button class="btn g s" onclick="editInv('${i.id}')">Edit</button> <button class="btn r s" onclick="delInv('${i.id}')">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No invoices yet.</td></tr>'}</tbody></table></div>`);
  return h;
 }
 function newDraft(){
@@ -329,6 +340,7 @@ function draftHTML(){
  ${d.lines.map((l,i)=>`<tr><td><input value="${esc(l.name)}" onchange="dLine(${i},'name',this.value)" style="width:150px"></td><td><select onchange="dLine(${i},'service',this.value)">${svcOpts(l.service)}</select></td><td><input type="number" inputmode="numeric" value="${l.qty}" onchange="dLine(${i},'qty',this.value)" style="width:80px"></td><td><input type="number" inputmode="decimal" step="0.01" value="${l.rate}" onchange="dLine(${i},'rate',this.value)" style="width:80px"></td><td class="num">${f2(l.qty*l.rate)}</td><td><button class="btn r s" onclick="S.draft.lines.splice(${i},1);render()">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No pieces found in daily entries for this period.</td></tr>'}
  </tbody></table></div>
  <div class="row" style="margin-top:8px"><button class="btn g s" onclick="S.draft.lines.push({key:null,itemId:null,service:services()[0]||'',name:'Extra item',qty:1,rate:0});render()">+ Extra line</button><button class="btn g s" onclick="calcDraft();render()">↻ Recalculate from daily entries</button><label class="chk"><input type="checkbox" ${d.showPrev?'checked':''} onchange="S.draft.showPrev=this.checked;render()"> Show previous dues</label></div>
+ ${d.lines.some(l=>!(+l.rate>0))?'<p class="warn" style="font-size:14px">⚠ Some lines have rate 0.00 — set the rate or remove the line before saving.</p>':''}
  <div class="kpi" style="margin-top:12px"><div>Base<b>${f2(t.base)}</b></div><div>VAT ${s.vat}%<b>${f2(t.vat)}</b></div><div>Total<b>${f2(t.total)}</b></div><div>Previous dues<b>${f2(pd)}</b></div><div>Grand total<b>${f2(t.total+pd)}</b></div></div>
  <div class="row" style="margin-top:12px"><button class="btn" onclick="saveDraft(true)">Save & make PDF</button><button class="btn g" onclick="saveDraft(false)">Save</button><button class="btn g" onclick="S.draft=null;render()">Cancel</button></div>`);
 }
@@ -336,6 +348,7 @@ function saveDraft(pr){
  const d=S.draft,s=db.settings,c=client(d.clientId);
  if(!d.lines.length)return alert('Invoice has no lines.');
  if(!d.no.trim())return alert('Enter invoice number.');
+ const z=d.lines.filter(l=>!(+l.rate>0)).map(l=>l.name+' – '+l.service);if(z.length&&!confirm('These lines have rate 0.00:\n'+z.join('\n')+'\n\nSave anyway?'))return;
  if(d.from>d.to)return alert('From date is after To date.');
  if(db.invoices.some(i=>i.no==d.no.trim()&&i.id!=d.id))return alert('Invoice number '+d.no+' already exists.');
  const ov=db.invoices.find(i=>i.clientId==d.clientId&&i.id!=d.id&&i.from<=d.to&&i.to>=d.from);
@@ -354,16 +367,74 @@ function printInv(id){const i=db.invoices.find(x=>x.id==id);preview(invHTML(i),`
 function rPay(){
  if(!db.clients.length)return card('Add a client first.');
  const pc=S.payF||db.clients[0].id;
- let h=card(`<h3>Record payment</h3><div class="row"><label>Client<select id="p_c">${clientOpts(pc)}</select></label><label>Date<input type="date" id="p_d" value="${today()}"></label><label>Amount (AED)<input type="number" inputmode="decimal" step="0.01" id="p_a" style="width:130px"></label><label>Method<select id="p_m"><option>Bank Transfer</option><option>Cash</option><option>Bank Cheque</option><option>Card</option></select></label><label>Reference / invoice<input id="p_r" placeholder="e.g. INV74483, cheque no"></label><button class="btn" onclick="addPay()">Add</button></div><p class="muted">Payments are applied to the oldest unpaid invoice first.</p>`);
- h+=card(`<h3>Outstanding by client</h3><div class="scroll"><table class="t"><thead><tr><th>Client</th><th class="num">Invoiced</th><th class="num">Received</th><th class="num">Balance</th></tr></thead><tbody>${db.clients.map(c=>{const L=ledger(c.id);const inv=r2(L.inv.reduce((a,i)=>a+i.total,0)),rec=r2(db.payments.filter(p=>p.clientId==c.id).reduce((a,p)=>a+ +p.amount,0));return `<tr><td>${esc(c.name)}</td><td class="num">${f2(inv)}</td><td class="num">${f2(rec)}</td><td class="num"><b style="color:${inv-rec>0.004?'var(--bad)':'var(--ok)'}">${f2(inv-rec)}</b></td></tr>`}).join('')}</tbody></table></div>`);
+ let h='';
+ h+=card(`<h3>Receive payment</h3><p class="muted">Click <b>Receive payment</b> next to the client. Payments go to the oldest unpaid invoice first.</p><div class="scroll"><table class="t"><thead><tr><th>Client</th><th class="num">Invoiced</th><th class="num">Received</th><th class="num">Balance</th><th></th></tr></thead><tbody>${db.clients.map(c=>{const L=ledger(c.id);const inv=r2(L.inv.reduce((a,i)=>a+i.total,0)),rec=r2(db.payments.filter(p=>p.clientId==c.id).reduce((a,p)=>a+ +p.amount,0));return `<tr><td>${esc(c.name)}</td><td class="num">${f2(inv)}</td><td class="num">${f2(rec)}</td><td class="num"><b style="color:${inv-rec>0.004?'var(--bad)':'var(--ok)'}">${f2(inv-rec)}</b></td><td style="text-align:right"><button class="btn s" onclick="openRcv('${c.id}')">💰 Receive payment</button></td></tr>`}).join('')}</tbody></table></div>`);
  const list=db.payments.filter(p=>!S.payF||p.clientId==S.payF).sort((a,b)=>b.date.localeCompare(a.date));
  h+=card(`<div class="row" style="justify-content:space-between"><h3>Payments</h3><label>Show<select onchange="S.payF=this.value;render()">${clientOpts(S.payF,'All clients')}</select></label></div><div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Client</th><th>Method</th><th>Ref</th><th class="num">Amount</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td>${dmy(p.date)}</td><td>${esc(client(p.clientId)?.name||'')}</td><td>${esc(p.method)}</td><td>${esc(p.ref)}</td><td class="num">${f2(p.amount)}</td><td><button class="btn r s" onclick="delPay('${p.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No payments yet.</td></tr>'}</tbody></table></div>`);
  return h;
 }
+let R=null;
+function openRcv(cid,invId){
+ const L=ledger(cid),bal=r2(L.inv.reduce((a,i)=>a+L.map[i.id].due,0));const inv=invId&&db.invoices.find(i=>i.id==invId);
+ R={cid,method:'Bank Transfer',amount:inv?L.map[inv.id].due:bal,date:today(),ref:inv?inv.no:''};drawRcv();
+}
+function drawRcv(){
+ const c=client(R.cid),L=ledger(R.cid),un=L.inv.filter(i=>L.map[i.id].due>0.004),bal=r2(un.reduce((a,i)=>a+L.map[i.id].due,0));
+ let left=+R.amount||0;const plan=un.map(i=>{const due=L.map[i.id].due,a=Math.min(left,due);left=r2(left-a);return{i,due,a}});
+ $('#rcv').innerHTML=`<div class="box"><h3>Receive payment</h3><div class="muted">${esc(c.name)} · Balance due <b style="color:var(--bad)">${f2(bal)} AED</b></div>
+ <div style="margin-top:12px;font-size:13px;color:var(--m)">Payment method</div>
+ <div class="mbtn">${['Bank Transfer','Cash','Card','Cheque'].map(m=>`<button class="${R.method==m?'on':''}" onclick="R.method='${m}';drawRcv()">${m}</button>`).join('')}</div>
+ <label>Amount received (AED)<input class="big" id="r_amt" type="number" inputmode="decimal" step="0.01" value="${R.amount}" oninput="R.amount=this.value;rcvPlan()"></label>
+ <div class="row" style="margin-top:6px"><button class="btn g s" onclick="R.amount=${bal};drawRcv()">Full balance ${f2(bal)}</button></div>
+ <div class="row" style="margin-top:10px"><label style="flex:1">Date<input type="date" value="${R.date}" onchange="R.date=this.value"></label><label style="flex:1">Reference ${R.method=='Cheque'?'(cheque no)':R.method=='Bank Transfer'?'(transfer ref)':''}<input value="${esc(R.ref)}" oninput="R.ref=this.value"></label></div>
+ <div id="r_plan" style="margin-top:12px"></div>
+ <div class="row" style="margin-top:14px"><button class="btn" style="flex:1;padding:12px" onclick="saveRcv()">Save payment</button><button class="btn g" onclick="$('#rcv').style.display='none'">Cancel</button></div></div>`;
+ $('#rcv').style.display='flex';rcvPlan();
+}
+function rcvPlan(){
+ const L=ledger(R.cid),un=L.inv.filter(i=>L.map[i.id].due>0.004),bal=r2(un.reduce((a,i)=>a+L.map[i.id].due,0));
+ let left=+R.amount||0;const rows=un.map(i=>{const due=L.map[i.id].due,a=Math.min(left,due);left=r2(left-a);const after=r2(due-a);return `<tr><td>${esc(i.no)}<br><span class="muted">${periodLabel(i.from,i.to)}</span></td><td class="num">${f2(due)}</td><td class="num">${a>0?f2(a):'–'}</td><td>${a<=0?'<span class="pill Not">Not Paid</span>':after<=0.004?'<span class="pill Paid">Paid</span>':`<span class="pill Part">Partial · ${f2(after)} left</span>`}</td></tr>`}).join('');
+ const rem=r2(bal-(+R.amount||0));
+ $('#r_plan').innerHTML=un.length?`<table class="t" style="font-size:13px"><thead><tr><th>Invoice</th><th class="num">Due</th><th class="num">This payment</th><th>After</th></tr></thead><tbody>${rows}</tbody></table>
+  <p style="margin:8px 0 0;font-weight:600">${rem>0.004?`Remaining balance after this: <span style="color:var(--bad)">${f2(rem)} AED</span>`:rem<-0.004?`Extra ${f2(-rem)} AED will be kept as advance`:'<span style="color:var(--ok)">All invoices fully paid ✓</span>'}</p>`:'<p class="muted">No unpaid invoices — amount will be kept as advance.</p>';
+}
+function saveRcv(){const a=r2(+R.amount);if(!(a>0))return alert('Enter amount received.');db.payments.push({id:uid(),clientId:R.cid,date:R.date||today(),amount:a,method:R.method,ref:(R.ref||'').trim()});save();$('#rcv').style.display='none';render();toast('Payment saved: '+f2(a)+' AED')}
 function addPay(){const a=r2(+$('#p_a').value);if(!(a>0))return alert('Enter amount.');const cid=$('#p_c').value;db.payments.push({id:uid(),clientId:cid,date:$('#p_d').value||today(),amount:a,method:$('#p_m').value,ref:$('#p_r').value.trim()});S.payF=cid;save();render();toast('Payment added')}
 function delPay(id){if(confirm('Delete this payment?')){db.payments=db.payments.filter(p=>p.id!=id);save();render()}}
 
 /* ---------- SOA ---------- */
+/* ---------- reports ---------- */
+function repData(y,cid){
+ const cl=db.clients.filter(c=>!cid||c.id==cid),ids=new Set(cl.map(c=>c.id));
+ const L={};cl.forEach(c=>L[c.id]=ledger(c.id));
+ const M=MONL.map((n,i)=>({n,inv:0,base:0,vat:0,total:0,rec:0,pend:0}));
+ db.invoices.forEach(i=>{if(!ids.has(i.clientId))return;const[iy,im]=i.from.split('-').map(Number);if(iy!=y)return;const m=M[im-1];m.inv++;m.base+=i.base;m.vat+=i.vat;m.total+=i.total;m.pend+=L[i.clientId].map[i.id].due});
+ db.payments.forEach(p=>{if(!ids.has(p.clientId))return;const[py,pm]=p.date.split('-').map(Number);if(py==y)M[pm-1].rec+=+p.amount});
+ const T={inv:0,base:0,vat:0,total:0,rec:0,pend:0};M.forEach(m=>{for(const k in T)T[k]+=m[k]});
+ const C=cl.map(c=>{const iv=db.invoices.filter(i=>i.clientId==c.id&&+i.from.slice(0,4)==y);const sales=iv.reduce((a,i)=>a+i.total,0),pend=iv.reduce((a,i)=>a+L[c.id].map[i.id].due,0);
+  const rec=db.payments.filter(p=>p.clientId==c.id&&+p.date.slice(0,4)==y).reduce((a,p)=>a+ +p.amount,0);const all=L[c.id].inv.reduce((a,i)=>a+L[c.id].map[i.id].due,0);return{c,n:iv.length,sales,rec,pend,all}}).filter(x=>x.n||x.rec||x.all>0.004);
+ const allPend=C.reduce((a,x)=>a+x.all,0);
+ return{M,T,C,allPend};
+}
+function repTables(y,cid,doc){
+ const D=repData(y,cid),cls=doc?'pt':'t',r=doc?' class="r"':' class="num"';
+ return `<table class="${cls}"><thead><tr><th>Month</th><th>Invoices</th>${['Sales excl. VAT','VAT','Total sales','Payment received','Pending'].map(x=>`<th${r}>${x}</th>`).join('')}</tr></thead><tbody>
+ ${D.M.map(m=>`<tr><td${doc?' class="l"':''}>${m.n}</td><td>${m.inv||''}</td><td${r}>${m.inv?f2(m.base):''}</td><td${r}>${m.inv?f2(m.vat):''}</td><td${r}>${m.inv?f2(m.total):''}</td><td${r}>${m.rec?f2(m.rec):''}</td><td${r}>${m.pend>0.004?f2(m.pend):''}</td></tr>`).join('')}
+ <tr class="tot"><td><b>Total ${y}</b></td><td><b>${D.T.inv}</b></td><td${r}><b>${f2(D.T.base)}</b></td><td${r}><b>${f2(D.T.vat)}</b></td><td${r}><b>${f2(D.T.total)}</b></td><td${r}><b>${f2(D.T.rec)}</b></td><td${r}><b>${f2(D.T.pend)}</b></td></tr></tbody></table>
+ <h4 style="margin:16px 0 6px">Client-wise — ${y}</h4>
+ <table class="${cls}"><thead><tr><th>Client</th><th>Invoices</th>${['Total sales','Received in '+y,'Pending ('+y+' invoices)','Total outstanding (all time)'].map(x=>`<th${r}>${x}</th>`).join('')}</tr></thead><tbody>
+ ${D.C.map(x=>`<tr><td${doc?' class="l"':''}>${esc(x.c.name)}</td><td>${x.n}</td><td${r}>${f2(x.sales)}</td><td${r}>${f2(x.rec)}</td><td${r}>${f2(x.pend)}</td><td${r}><b>${f2(x.all)}</b></td></tr>`).join('')||'<tr><td colspan="6">No data</td></tr>'}
+ </tbody></table>`;
+}
+function rRep(){
+ const y=S.repY,D=repData(y,S.repC),cy=new Date().getFullYear(),ys=[];for(let i=cy-3;i<=cy+1;i++)ys.push(i);
+ return card(`<div class="row"><label>Year<select onchange="S.repY=+this.value;render()">${ys.map(v=>`<option ${v==y?'selected':''}>${v}</option>`).join('')}</select></label><label>Client<select onchange="S.repC=this.value;render()">${clientOpts(S.repC,'All clients')}</select></label><button class="btn" onclick="printRep()">Report PDF</button></div>
+ <div class="kpi" style="margin-top:12px"><div>Total sales ${y}<b>${f2(D.T.total)}</b></div><div>Payment received ${y}<b style="color:var(--ok)">${f2(D.T.rec)}</b></div><div>Pending (${y} invoices)<b style="color:var(--bad)">${f2(D.T.pend)}</b></div><div>Total outstanding (all time)<b style="color:var(--bad)">${f2(D.allPend)}</b></div></div>
+ <p class="muted">Sales are counted in the month of the billing period (Nov work billed on 1 Dec = November). Payments are counted in the month they were received. Pending = what is still unpaid from that month's invoices today.</p>`)
+ +card(`<div class="scroll">${repTables(y,S.repC,false)}</div>`);
+}
+function printRep(){const y=S.repY,c=client(S.repC);preview(`<div class="doc">${docHead('SALES & PAYMENT REPORT — '+y)}<div class="dmeta"><div>${c?'Client: <b>'+esc(c.name)+'</b>':'All clients'}</div><div>Generated: <b>${dmy(today())}</b></div></div>${repTables(y,S.repC,true)}<p class="small" style="margin-top:10px">Sales by billing-period month · Payments by date received · Pending as of report date. All amounts in AED.</p></div>`,`Washcare Report ${y}${c?' '+c.name:''}`)}
+
 function rSOA(){
  if(!db.clients.length)return card('Add a client first.');
  if(!client(S.soaCid))S.soaCid=db.clients[0].id;
@@ -426,8 +497,8 @@ function rSet(){
   <div class="row" style="margin-top:10px"><label style="flex:1">Services (one per line)<textarea onchange="setS('services',this.value)">${esc(s.services)}</textarea></label><label style="flex:1">Service description<textarea onchange="setS('serviceDesc',this.value)">${esc(s.serviceDesc)}</textarea></label></div>
   <div class="row"><label style="flex:1">Invoice notes (one per line)<textarea onchange="setS('notes',this.value)">${esc(s.notes)}</textarea></label><label style="flex:1">Payment options (one per line)<textarea onchange="setS('payOpts',this.value)">${esc(s.payOpts)}</textarea></label></div>
   <div class="row"><label style="flex:1">Delivery note message<textarea onchange="setS('dnNote',this.value)">${esc(s.dnNote)}</textarea></label></div>`)
- +card(`<h3>Bank accounts (shown on invoice & SOA)</h3><p class="muted">Edit anytime — all PDFs use the latest details. Each client can use a different account (set in client form); otherwise the default is used.</p>
-  ${s.banks.map(b=>`<div class="row" style="border-bottom:1px solid var(--ln);padding-bottom:10px;margin-bottom:10px">${['label:Short name:140','holder:Account holder:240','bank:Bank:150','acc:Account number:170','iban:IBAN:250'].map(x=>{const[k,l,w]=x.split(':');return `<label>${l}<input value="${esc(b[k])}" onchange="setBank('${b.id}','${k}',this.value)" style="width:${w}px"></label>`}).join('')}
+ +card(`<h3>Bank accounts (shown on invoice & SOA)</h3><p class="muted">Edit anytime — all PDFs use the latest details. Any field left empty is not printed on the PDF. Each client can use a different account (set in client form); otherwise the default is used.</p>
+  ${s.banks.map(b=>`<div class="row" style="border-bottom:1px solid var(--ln);padding-bottom:10px;margin-bottom:10px">${['label:Short name (app only):150','holder:Account name:240','bank:Bank:160','currency:Currency:80','swift:SWIFT Code:130','acc:Account number:170','iban:IBAN:260'].map(x=>{const[k,l,w]=x.split(':');return `<label>${l}<input value="${esc(b[k])}" onchange="setBank('${b.id}','${k}',this.value)" style="width:${w}px"></label>`}).join('')}
   <label class="chk"><input type="radio" name="defb" ${s.defaultBank==b.id?'checked':''} onchange="setS('defaultBank','${b.id}')"> Default</label><button class="btn r s" onclick="delBank('${b.id}')">✕</button></div>`).join('')||'<p class="muted">No bank account added.</p>'}
   <button class="btn g" onclick="addBank()">+ Add bank account</button>`)
  +card(`<h3>Backup</h3><p class="muted">Everything is stored in this browser only. Download a backup every week and keep it in Google Drive/WhatsApp. To move to another device, download here and restore there.</p>
@@ -436,7 +507,7 @@ function rSet(){
   <p class="muted">Last backup: ${s.lastBackup?dmy(s.lastBackup.slice(0,10)):'never'}</p>`);
 }
 function setBank(id,k,v){db.settings.banks.find(b=>b.id==id)[k]=v.trim();save();toast('Saved')}
-function addBank(){const s=db.settings,id=uid();s.banks.push({id,label:'New account',holder:'',bank:'',acc:'',iban:''});if(!s.defaultBank)s.defaultBank=id;save();render()}
+function addBank(){const s=db.settings,id=uid();s.banks.push({id,label:'New account',holder:'',bank:'',currency:'AED',swift:'',acc:'',iban:''});if(!s.defaultBank)s.defaultBank=id;save();render()}
 function delBank(id){const s=db.settings;if(!confirm('Delete this bank account?'))return;s.banks=s.banks.filter(b=>b.id!=id);db.clients.forEach(c=>{if(c.bankId==id)c.bankId=''});if(s.defaultBank==id)s.defaultBank=s.banks[0]?.id||'';save();render()}
 function setS(k,v){db.settings[k]=['vat','terms','nextNo'].includes(k)?(+v||0):v;save();toast('Saved')}
 function upImg(inp,k){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/im.width);const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);setS(k,cv.toDataURL(k=='signature'?'image/png':'image/jpeg',.9));render()};im.src=r.result};r.readAsDataURL(f)}
@@ -453,7 +524,7 @@ function loadDemo(){
  const E={};for(let d=1;d<=30;d++){const v=D[d]||[0,0,0,0,0,0,0];E[ymd(2026,11,d)]={};names.forEach((n,k)=>E[ymd(2026,11,d)][id(n)]=v[k])}
  db.clients.push(c);db.entries[c.id]=E;save();S.cid=c.id;S.mode='month';S.month='2026-11';go('entry');toast('Demo loaded');
 }
-document.addEventListener('keydown',e=>{if(e.key=='Escape')closePv()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){closePv();$('#rcv').style.display='none'}});
 render();
 </script>
 </body>
