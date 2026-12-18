@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1a7bbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Washcare Billing">
 <title>Washcare Commercial Billing</title>
 <style>
 :root{--b:#1a7bbf;--bd:#145f94;--bg:#f3f6fa;--t:#1d2733;--m:#6b7785;--ln:#dde4ec;--ok:#1f9d55;--bad:#d64545;--warn:#c27c0e}
@@ -262,7 +265,7 @@ function serverBox(){return `<details style="margin-top:14px"><summary class="mu
 function loginView(){return card(`<h3>Login</h3><p class="muted">Washcare Commercial Billing — cloud sync is on for this device.</p><div class="row"><label>Email<input id="lg_em" type="email" value="${esc(CL.email)}" style="width:240px"></label><label>Password<input id="lg_pw" type="password" style="width:200px" onkeydown="if(event.key=='Enter')doLogin($('#lg_em').value.trim(),this.value)"></label><button class="btn" onclick="doLogin($('#lg_em').value.trim(),$('#lg_pw').value)">Login</button></div>${serverBox()}<p class="muted" style="margin-top:10px"><a href="#" onclick="disconnectCloud();return false">Use without cloud on this device</a></p>`)}
 function cloudCard(){
  if(cloudOn()&&CL.sess)return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--ok)">ON</span></h3><p>Logged in as <b>${esc(CL.email)}</b> (${isStaff()?'Staff':'Owner'}). ${syncMsg}${CL.last?' · Last sync '+new Date(CL.last).toLocaleString('en-GB'):''}</p><p class="muted">Every change is saved on this device first and uploaded automatically. If internet is off, it uploads when internet comes back.</p><div class="row"><button class="btn" onclick="sync(true).then(()=>{render();toast('Synced')})">⟳ Sync now</button><button class="btn g" onclick="logoutCloud()">Log out</button>${isStaff()?'':'<button class="btn r s" onclick="disconnectCloud()">Turn off cloud on this device</button>'}</div>`)+(isStaff()?'':usersCard()+setupCard());
- return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--m)">OFF</span></h3><p class="muted">Connect once per device. Use your main Washcare app's Supabase URL and <b>anon</b> key (never the service_role key). The email must be listed in the com_allowed table.</p>
+ return card(`<h3>Quick setup</h3><p class="muted">Got a setup link from the owner (WhatsApp)? Long-press → Copy, then paste it here. URL and key fill automatically — then enter email + password below.</p><div class="row"><input id="su_link" placeholder="Paste setup link here" style="flex:1;min-width:220px"><button class="btn" onclick="pasteSetup()">Apply</button></div>`)+card(`<h3>Cloud sync (Supabase) — <span style="color:var(--m)">OFF</span></h3><p class="muted">Connect once per device. Use your main Washcare app's Supabase URL and <b>anon</b> key (never the service_role key). The email must be listed in the com_allowed table.</p>
  <div class="row"><label>Supabase URL<input id="cl_url" value="${esc(CL.url||DEFAULT_SUPA_URL)}" placeholder="https://xxxx.supabase.co" style="width:280px"></label><label>Anon key<input id="cl_key" value="${esc(CL.key||DEFAULT_SUPA_KEY)}" style="width:280px"></label><label>Email<input id="cl_em" type="email" value="${esc(CL.email)}" style="width:220px"></label><label>Password<input id="cl_pw" type="password" style="width:180px"></label><button class="btn" onclick="connectCloud()">Connect</button></div>`);
 }
 window.addEventListener('online',()=>sync(true));
@@ -659,7 +662,8 @@ function loadDemo(){
  db.clients.push(c);db.entries[c.id]=E;save();S.cid=c.id;S.mode='month';S.month='2026-11';go('entry');toast('Demo loaded');
 }
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closePv();$('#rcv').style.display='none'}});
-function applySetup(){const m=location.hash.match(/^#setup=(.+)$/);if(!m)return;try{const c=JSON.parse(atob(decodeURIComponent(m[1])));if(c.u&&c.k){if(CL.url!=c.u||CL.key!=c.k){CL.url=c.u;CL.key=c.k;CL.sess=null;CL.snap=null;clSave()}setTimeout(()=>toast('Device set up — now log in'),300)}}catch(e){}history.replaceState(null,'',location.pathname)}
+function pasteSetup(){const v=($('#su_link').value||'').trim();const m=v.match(/#setup=([^\s]+)/);if(!m)return alert('This is not a setup link. In the owner\'s app: Settings → Set up another device → Copy link.');try{const c=JSON.parse(atob(decodeURIComponent(m[1])));CL.url=c.u;CL.key=c.k;clSave();render();toast('Server set — now enter email + password');setTimeout(()=>{const e=$('#cl_em');if(e)e.focus()},200)}catch(e){alert('Link is broken — copy it again.')}}
+function applySetup(){const m=location.hash.match(/^#setup=(.+)$/);if(!m)return;try{const c=JSON.parse(atob(decodeURIComponent(m[1])));if(c.u&&c.k){if(CL.url!=c.u||CL.key!=c.k){CL.url=c.u;CL.key=c.k;CL.sess=null;CL.snap=null;clSave()}setTimeout(()=>toast('Device set up — now log in'),300)}}catch(e){}}
 applySetup();window.addEventListener('hashchange',()=>{applySetup();render()});
 render();
 if(cloudOn()&&CL.sess)sync(true);
