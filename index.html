@@ -37,10 +37,12 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .grid{border-collapse:collapse;font-size:13px}
-.grid th{background:var(--b);color:#fff;padding:6px 4px;font-weight:600;min-width:62px;position:sticky;top:0}
-.grid td{border:1px solid var(--ln);padding:0;text-align:center}
+.grid th{background:var(--b);color:#fff;padding:8px 6px;font-weight:600;min-width:84px;position:sticky;top:0}
+.grid td{border:1px solid #b9c6d3;padding:2px;text-align:center;background:#fff}
+.grid tbody tr:nth-child(even) td{background:#f7fafd}
 .grid td.d{padding:4px 8px;white-space:nowrap;background:#f8fafc;position:sticky;left:0;font-weight:600}
-.grid input{border:0;border-radius:0;width:62px;text-align:center;padding:7px 2px;font-size:14px;background:transparent}
+.grid input{border:1px solid #c9d4df;border-radius:5px;width:78px;text-align:center;padding:7px 2px;font-size:15px;background:#fff}
+.grid input::placeholder{color:#c3ccd6}
 .grid input:focus{background:#e8f2fb;outline:2px solid var(--b)}
 .grid tr.we td.d{color:var(--bad)}
 .grid tr.tot td{font-weight:700;padding:7px 4px;background:#eef3f8}
@@ -71,6 +73,8 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 #pv .bar span{flex:1;font-size:14px}
 #print{padding:14px 0}
 #print .doc{box-shadow:0 2px 12px rgba(0,0,0,.3);padding:10mm;margin:0 auto 14px}
+#print .doc+.doc{page-break-before:always;break-before:page}
+#pvx label{color:#fff;flex-direction:row;align-items:center;gap:6px;font-size:14px}
 /* document */
 .doc{width:210mm;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dh{display:flex;gap:18px;align-items:center;border-bottom:2px solid #222;padding-bottom:8px}
@@ -113,7 +117,7 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 <header><h1>Washcare <small>Commercial Billing</small></h1><span class="muted" style="color:#dbe9f5" id="hdr"></span></header>
 <nav id="nav"></nav>
 <main id="app"></main>
-<div id="pv"><div class="bar"><span id="pvt"></span><button class="btn" onclick="window.print()">Print / Save PDF</button><button class="btn g" onclick="closePv()">Close</button></div><div id="print"></div></div>
+<div id="pv"><div class="bar"><span id="pvt"></span><span id="pvx" style="flex:0 0 auto"></span><button class="btn" onclick="window.print()">Print / Save PDF</button><button class="btn g" onclick="closePv()">Close</button></div><div id="print"></div></div>
 <div id="rcv"></div><div id="toast"></div>
 <script>
 const LOGO="data:image/jpeg;base64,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";
@@ -164,6 +168,8 @@ const DEFAULT_SUPA_KEY='';
 const CK='wc_commercial_cloud',SEP='\u0001';
 let CL;try{CL=JSON.parse(localStorage.getItem(CK))}catch(e){}
 CL=CL||{url:'',key:'',sess:null,snap:null,email:'',last:''};
+const isStaff=()=>cloudOn()&&CL.sess&&CL.role=='staff';
+const STAFF_READ=['entries','clients','items','settings'];
 if(!CL.url&&DEFAULT_SUPA_URL){CL.url=DEFAULT_SUPA_URL;CL.key=DEFAULT_SUPA_KEY}
 function clSave(){try{localStorage.setItem(CK,JSON.stringify(CL))}catch(e){}}
 const cloudOn=()=>!!(CL.url&&CL.key);
@@ -188,8 +194,9 @@ async function refreshSess(){try{await authCall('refresh_token',{refresh_token:C
 async function pullAll(){let rows=[],off=0;for(;;){const p=await api(`/rest/v1/com_records?select=coll,id,data&order=coll.asc,id.asc&limit=1000&offset=${off}`);rows=rows.concat(p);if(p.length<1000)break;off+=1000}return rows}
 async function pushDiff(){
  const cur=toRecords(db),snap=CL.snap||{},up=[],del={};
- for(const k in cur)if(snap[k]!==cur[k])up.push(k);
- for(const k in snap)if(!(k in cur)){const[c,id]=k.split(SEP);(del[c]=del[c]||[]).push(id)}
+ const okColl=k=>!isStaff()||k.startsWith('entries'+SEP);
+ for(const k in cur)if(snap[k]!==cur[k]&&okColl(k))up.push(k);
+ for(const k in snap)if(!(k in cur)&&okColl(k)){const[c,id]=k.split(SEP);(del[c]=del[c]||[]).push(id)}
  const now=new Date().toISOString();
  for(let i=0;i<up.length;i+=400){const ch=up.slice(i,i+400);
   await api('/rest/v1/com_records?on_conflict=coll,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(k=>{const[c,id]=k.split(SEP);return{coll:c,id,data:JSON.parse(cur[k]),updated_at:now}}))});
@@ -202,7 +209,8 @@ let syncing=false,syncAgain=false;
 async function sync(pull){
  if(!cloudOn()||!CL.sess)return;if(!navigator.onLine){setSync('⚠ Offline — saved on this device, will sync later');return}
  if(syncing){syncAgain=true;return}syncing=true;setSync('⟳ Syncing…');
- try{await pushDiff();
+ try{if(pull){try{await fetchRole()}catch(e){if(/not allowed/.test(e.message)){alert(e.message);render();return}}}
+  await pushDiff();
   if(pull){const rows=await pullAll(),nd=fromRecords(rows),rr=toRecords(nd),lr=toRecords(db);
    const same=Object.keys(rr).length==Object.keys(lr).length&&Object.keys(rr).every(k=>rr[k]===lr[k]);
    CL.snap=rr;clSave();
@@ -215,14 +223,20 @@ async function connectCloud(){
  if(!/^https:\/\/.+/.test(url)||!key||!em||!pw)return alert('Fill Supabase URL, anon key, email and password.');
  CL.url=url;CL.key=key;clSave();await doLogin(em,pw,true);
 }
+async function fetchRole(em){
+ let ok;try{ok=await api('/rest/v1/com_allowed?select=email,role');}catch(e){if(e.status==400||e.status==404)ok=(await api('/rest/v1/com_allowed?select=email')).map(x=>({...x,role:'owner'}));else throw e}
+ const me=ok.find(x=>String(x.email).toLowerCase()==String(em||CL.email).toLowerCase());
+ if(!me){CL.sess=null;clSave();throw new Error('This email ('+(em||CL.email)+') is not allowed. Ask the owner to add it in Settings → Users.')}
+ const old=CL.role;CL.role=me.role=='staff'?'staff':'owner';clSave();
+ if(old&&old!=CL.role){CL.snap=null;clSave()}
+}
 async function doLogin(em,pw,first){
  const btn=document.activeElement;if(btn)btn.disabled=true;
  try{await authCall('password',{email:em,password:pw});
-  const ok=await api('/rest/v1/com_allowed?select=email');
-  if(!ok.length){CL.sess=null;clSave();throw new Error('This email ('+em+') is not allowed. Add it in Supabase → Table Editor → com_allowed.')}
+  await fetchRole(em);
   const rows=await pullAll();
-  if(!rows.length){CL.snap={};clSave();await sync(false);toast('Connected — data on this device uploaded to cloud')}
-  else{const hasLocal=db.clients.length||db.invoices.length;const prevSnap=CL.snap&&Object.keys(CL.snap).length;
+  if(!rows.length&&!isStaff()){CL.snap={};clSave();await sync(false);toast('Connected — data on this device uploaded to cloud')}
+  else{const hasLocal=!isStaff()&&(db.clients.length||db.invoices.length);const prevSnap=CL.snap&&Object.keys(CL.snap).length;
    if(hasLocal&&!prevSnap&&!confirm(`Cloud already has data (${rows.length} records).\n\nOK = load cloud data on this device (data on this device will be replaced — download a backup first if unsure).\nCancel = log out.`)){CL.sess=null;clSave();render();return}
    if(prevSnap)await pushDiff();
    const r2_=prevSnap?await pullAll():rows;db=fromRecords(r2_);migrate();localSave();CL.snap=toRecords(db);clSave();toast('Connected — cloud data loaded')}
@@ -230,11 +244,24 @@ async function doLogin(em,pw,first){
  }catch(e){alert('Could not connect: '+e.message.slice(0,300))}finally{if(btn)btn.disabled=false}
 }
 async function logoutCloud(){if(!confirm('Log out on this device? Data stays safe in the cloud.'))return;try{await pushDiff()}catch(e){if(!confirm('Some changes are not uploaded yet (no internet?). Log out anyway and lose them?'))return}
- CL.sess=null;CL.snap=null;clSave();localStorage.removeItem(K);db=defaultDB();migrate();render()}
-function disconnectCloud(){if(!confirm('Stop cloud sync on this device? Data stays on this device only.'))return;CL={url:'',key:'',sess:null,snap:null,email:'',last:''};clSave();render()}
-function loginView(){return card(`<h3>Login</h3><p class="muted">Washcare Commercial Billing — cloud sync is on for this device.</p><div class="row"><label>Email<input id="lg_em" type="email" value="${esc(CL.email)}" style="width:240px"></label><label>Password<input id="lg_pw" type="password" style="width:200px" onkeydown="if(event.key=='Enter')doLogin($('#lg_em').value.trim(),this.value)"></label><button class="btn" onclick="doLogin($('#lg_em').value.trim(),$('#lg_pw').value)">Login</button></div><p class="muted" style="margin-top:14px"><a href="#" onclick="disconnectCloud();return false">Use without cloud on this device</a></p>`)}
+ CL.sess=null;CL.snap=null;CL.role='';clSave();localStorage.removeItem(K);db=defaultDB();migrate();render()}
+function disconnectCloud(){if(!confirm('Stop cloud sync on this device? Data stays on this device only.'))return;CL={url:'',key:'',sess:null,snap:null,email:'',last:'',role:''};clSave();render()}
+function setupLink(){return location.origin+location.pathname+'#setup='+btoa(JSON.stringify({u:CL.url,k:CL.key}))}
+function setupCard(){const l=setupLink();return card(`<h3>Set up another device (phone, staff)</h3><p class="muted">Send this link to the phone/staff device. Opening it sets the server automatically — then they only enter <b>email + password</b>. (It contains only the public key, no password.)</p>
+ <div class="row"><input value="${esc(l)}" readonly style="flex:1;min-width:220px" onclick="this.select()"><button class="btn g" onclick="navigator.clipboard.writeText(setupLink()).then(()=>toast('Link copied'))">Copy link</button><a class="btn" style="background:#25a244;text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Washcare Commercial Billing setup: '+l)}">Send on WhatsApp</a></div>`)}
+let USERS=null;
+async function loadUsers(){try{USERS=await api('/rest/v1/com_allowed?select=email,role&order=email.asc')}catch(e){USERS=[{email:'(needs updated SQL — run the new SQL file)',role:''}]}if(S.tab=='set')render()}
+function usersCard(){if(!USERS){loadUsers();return card('<h3>Users</h3><p class="muted">Loading…</p>')}
+ return card(`<h3>Users & roles</h3><p class="muted"><b>Owner</b> = everything. <b>Staff</b> = only Daily Entry + delivery note print (cannot see invoices, payments, rates or reports). Staff must already have a login (same as main app staff login), or create it in Supabase → Authentication → Add user.</p>
+ <table class="t"><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody>${USERS.map(u=>`<tr><td>${esc(u.email)}</td><td>${u.role?`<select onchange="setRole('${esc(u.email)}',this.value)" ${u.email.toLowerCase()==CL.email.toLowerCase()?'disabled':''}><option value="owner" ${u.role=='owner'?'selected':''}>Owner</option><option value="staff" ${u.role=='staff'?'selected':''}>Staff</option></select>`:''}</td><td>${u.role&&u.email.toLowerCase()!=CL.email.toLowerCase()?`<button class="btn r s" onclick="delUser('${esc(u.email)}')">Remove</button>`:''}</td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:10px"><input id="nu_em" type="email" placeholder="staff email" style="width:240px"><select id="nu_role"><option value="staff">Staff</option><option value="owner">Owner</option></select><button class="btn" onclick="addUser()">+ Add user</button></div>`)}
+async function addUser(){const em=$('#nu_em').value.trim().toLowerCase();if(!/.+@.+\..+/.test(em))return alert('Enter a valid email.');try{await api('/rest/v1/com_allowed?on_conflict=email',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{email:em,role:$('#nu_role').value}])});toast('User added');loadUsers()}catch(e){alert('Could not add: '+e.message.slice(0,200))}}
+async function setRole(em,r){try{await api('/rest/v1/com_allowed?email=eq.'+encodeURIComponent(em),{method:'PATCH',body:JSON.stringify({role:r})});toast('Role updated');loadUsers()}catch(e){alert('Could not update: '+e.message.slice(0,200))}}
+async function delUser(em){if(!confirm('Remove access for '+em+'?'))return;try{await api('/rest/v1/com_allowed?email=eq.'+encodeURIComponent(em),{method:'DELETE'});toast('Removed');loadUsers()}catch(e){alert('Could not remove: '+e.message.slice(0,200))}}
+function serverBox(){return `<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Server settings</summary><div class="row" style="margin-top:8px"><label>Supabase URL<input id="sv_url" value="${esc(CL.url)}" style="width:280px"></label><label>Anon / publishable key<input id="sv_key" value="${esc(CL.key)}" style="width:280px"></label><button class="btn g s" onclick="CL.url=$('#sv_url').value.trim();CL.key=$('#sv_key').value.trim();clSave();toast('Saved')">Save</button></div></details>`}
+function loginView(){return card(`<h3>Login</h3><p class="muted">Washcare Commercial Billing — cloud sync is on for this device.</p><div class="row"><label>Email<input id="lg_em" type="email" value="${esc(CL.email)}" style="width:240px"></label><label>Password<input id="lg_pw" type="password" style="width:200px" onkeydown="if(event.key=='Enter')doLogin($('#lg_em').value.trim(),this.value)"></label><button class="btn" onclick="doLogin($('#lg_em').value.trim(),$('#lg_pw').value)">Login</button></div>${serverBox()}<p class="muted" style="margin-top:10px"><a href="#" onclick="disconnectCloud();return false">Use without cloud on this device</a></p>`)}
 function cloudCard(){
- if(cloudOn()&&CL.sess)return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--ok)">ON</span></h3><p>Logged in as <b>${esc(CL.email)}</b>. ${syncMsg}${CL.last?' · Last sync '+new Date(CL.last).toLocaleString('en-GB'):''}</p><p class="muted">Every change is saved on this device first and uploaded automatically. If internet is off, it uploads when internet comes back.</p><div class="row"><button class="btn" onclick="sync(true).then(()=>{render();toast('Synced')})">⟳ Sync now</button><button class="btn g" onclick="logoutCloud()">Log out</button><button class="btn r s" onclick="disconnectCloud()">Turn off cloud on this device</button></div>`);
+ if(cloudOn()&&CL.sess)return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--ok)">ON</span></h3><p>Logged in as <b>${esc(CL.email)}</b> (${isStaff()?'Staff':'Owner'}). ${syncMsg}${CL.last?' · Last sync '+new Date(CL.last).toLocaleString('en-GB'):''}</p><p class="muted">Every change is saved on this device first and uploaded automatically. If internet is off, it uploads when internet comes back.</p><div class="row"><button class="btn" onclick="sync(true).then(()=>{render();toast('Synced')})">⟳ Sync now</button><button class="btn g" onclick="logoutCloud()">Log out</button>${isStaff()?'':'<button class="btn r s" onclick="disconnectCloud()">Turn off cloud on this device</button>'}</div>`)+(isStaff()?'':usersCard()+setupCard());
  return card(`<h3>Cloud sync (Supabase) — <span style="color:var(--m)">OFF</span></h3><p class="muted">Connect once per device. Use your main Washcare app's Supabase URL and <b>anon</b> key (never the service_role key). The email must be listed in the com_allowed table.</p>
  <div class="row"><label>Supabase URL<input id="cl_url" value="${esc(CL.url||DEFAULT_SUPA_URL)}" placeholder="https://xxxx.supabase.co" style="width:280px"></label><label>Anon key<input id="cl_key" value="${esc(CL.key||DEFAULT_SUPA_KEY)}" style="width:280px"></label><label>Email<input id="cl_em" type="email" value="${esc(CL.email)}" style="width:220px"></label><label>Password<input id="cl_pw" type="password" style="width:180px"></label><button class="btn" onclick="connectCloud()">Connect</button></div>`);
 }
@@ -266,7 +293,10 @@ function periodLabel(from,to){
  return `${dmy(from)} – ${dmy(to)}`;
 }
 function qtyFromEntries(cid,from,to,itemId){const E=db.entries[cid]||{};let q=0;dateRange(from,to).forEach(d=>{const e=E[d];if(e&&e[itemId])q+=+e[itemId]});return q}
+const isDirect=c=>c&&c.mode=='direct';
+const dailyClients=()=>db.clients.filter(c=>!isDirect(c));
 function entriesChanged(inv){
+ if(isDirect(client(inv.clientId)))return false;
  const c=client(inv.clientId);if(!c)return false;
  for(const it of c.items){const q=qtyFromEntries(c.id,inv.from,inv.to,it.key);const l=inv.lines.find(x=>x.key==it.key);if((l?+l.qty:0)!=q)return true}
  return false;
@@ -276,11 +306,12 @@ function entriesChanged(inv){
 const TABS=[['entry','Daily Entry'],['inv','Invoices'],['pay','Payments'],['soa','Statement (SOA)'],['rep','Reports'],['clients','Clients & Items'],['set','Settings & Backup']];
 function go(t){S.tab=t;render();window.scrollTo(0,0)}
 function render(){
- $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+ const tabs=isStaff()?[['entry','Daily Entry'],['set','My Account']]:TABS;if(!tabs.some(t=>t[0]==S.tab))S.tab='entry';
+ $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
  let h='';setSync(syncMsg);
  if(cloudOn()&&!CL.sess){$('#app').innerHTML=loginView();return}
  const lb=db.settings.lastBackup,cl=cloudOn()&&CL.sess;
- const hasData=db.clients.length||db.invoices.length;
+ const hasData=!isStaff()&&(db.clients.length||db.invoices.length);
  if(hasData&&(!lb||(Date.now()-new Date(lb).getTime())>(cl?30:7)*864e5))h+=`<div class="banner">${cl?'Cloud sync is on, but the free plan has no automatic backups. Monthly backup recommended.':'Data is saved only in this browser on this device.'} ${lb?'Last backup: '+dmy(lb.slice(0,10)):'No backup yet'}. <button class="btn s" onclick="exportJSON()">Download backup now</button></div>`;
  h+=({entry:rEntry,inv:rInv,pay:rPay,soa:rSOA,rep:rRep,clients:rClients,set:rSet})[S.tab]();
  $('#app').innerHTML=h;
@@ -300,14 +331,16 @@ function setQ(cid,d,iid,v){
  save();
 }
 function rEntry(){
- if(!db.clients.length)return card(`<p>No clients yet.</p><button class="btn" onclick="go('clients')">+ Add first client</button> <button class="btn g" onclick="loadDemo()">Load demo data</button>`);
- if(!client(S.cid))S.cid=db.clients[0].id;
+ if(!db.clients.length)return card(isStaff()?'<p>No clients yet — the owner needs to add clients first.</p>':`<p>No clients yet.</p><button class="btn" onclick="go('clients')">+ Add first client</button> <button class="btn g" onclick="loadDemo()">Load demo data</button>`);
+ const DC=dailyClients();
+ if(!DC.length)return card('<p>All clients are set to <b>Direct invoice</b>, so there is nothing to enter here. Make invoices from the Invoices tab.</p>');
+ if(!DC.some(c=>c.id==S.cid))S.cid=DC[0].id;
  const c=client(S.cid);
- let h=card(`<div class="row"><label>Client<select onchange="S.cid=this.value;render()">${clientOpts(S.cid)}</select></label>
+ let h=card(`<div class="row"><label>Client<select onchange="S.cid=this.value;render()">${DC.map(c=>`<option value="${c.id}" ${c.id==S.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <div class="seg"><button class="${S.mode=='day'?'on':''}" onclick="S.mode='day';render()">Day</button><button class="${S.mode=='month'?'on':''}" onclick="S.mode='month';render()">Month sheet</button></div>
   ${S.mode=='day'?`<label>Date<input type="date" value="${S.date}" onchange="if(this.value){S.date=this.value;render()}"></label><button class="btn g" onclick="S.date=addDays(S.date,-1);render()">◀</button><button class="btn g" onclick="S.date=addDays(S.date,1);render()">▶</button>`:monthPick(S.month,'setMonth')}
  </div>`);
- if(!c.items.length)return h+card(`This client has no items yet. <button class="btn s" onclick="editClient('${c.id}')">Set items & rates</button>`);
+ if(!c.items.length)return h+card(isStaff()?'This client has no products yet — ask the owner to set them up.':`This client has no items yet. <button class="btn s" onclick="editClient('${c.id}')">Set items & rates</button>`);
  const E=db.entries[c.id]||{};
  if(S.mode=='day'){
   const d=E[S.date]||{};
@@ -320,7 +353,7 @@ function rEntry(){
   const[y,m]=S.month.split('-').map(Number),n=daysIn(y,m);
   let rows='';
   for(let d=1;d<=n;d++){const ds=ymd(y,m,d),e=E[ds]||{},dow=new Date(y,m-1,d).getDay();
-   rows+=`<tr class="${dow==0?'we':''}"><td class="d">${String(d).padStart(2,'0')} ${'SMTWTFS'[dow]}</td>${c.items.map((it,ci)=>`<td><input type="number" inputmode="numeric" min="0" value="${e[it.key]??''}" data-r="${d}" data-c="${ci}" onkeydown="gridKey(event,this)" oninput="setQ('${c.id}','${ds}','${it.key}',this.value);gridTot()"></td>`).join('')}</tr>`}
+   rows+=`<tr class="${dow==0?'we':''}"><td class="d">${String(d).padStart(2,'0')} ${'SMTWTFS'[dow]}</td>${c.items.map((it,ci)=>`<td><input type="number" inputmode="numeric" min="0" placeholder="–" value="${e[it.key]??''}" data-r="${d}" data-c="${ci}" onkeydown="gridKey(event,this)" oninput="setQ('${c.id}','${ds}','${it.key}',this.value);gridTot()"></td>`).join('')}</tr>`}
   h+=card(`<h3>${esc(c.name)} — ${MONL[m-1]} ${y}</h3><p class="muted">Copy from the delivery paper: type a number, press Enter to go down. Column finished → Enter jumps to next product. Saves automatically. <button class="btn g s" onclick="fillZero()">Fill blanks with 0</button></p><div class="scroll" style="max-height:70vh"><table class="grid"><thead><tr><th>Date</th>${c.items.map(it=>`<th>${lineHead(c,it)}</th>`).join('')}</tr></thead><tbody>${rows}<tr class="tot"><td class="d">Total</td>${c.items.map(it=>`<td id="gt_${it.key}"></td>`).join('')}</tr></tbody></table></div>`);
   setTimeout(gridTot);
  }
@@ -392,7 +425,7 @@ function svcOpts(sel){const a=services();if(sel&&!a.includes(sel))a.push(sel);re
 function preview(html,title){
  $('#print').innerHTML=html;$('#pvt').textContent=title;$('#pv').style.display='block';
  S._oldTitle=S._oldTitle||document.title;document.title=title.replace(/[\/\\:*?"<>|]/g,'-');
- const z=Math.min(1,(window.innerWidth-16)/(210*3.78+76));$('#print .doc').style.zoom=z;
+ const z=Math.min(1,(window.innerWidth-16)/(210*3.78+76));document.querySelectorAll('#print .doc').forEach(d=>d.style.zoom=z);$('#pvx').innerHTML=S._pvx||'';S._pvx='';
  document.body.style.overflow='hidden';
 }
 function closePv(){$('#pv').style.display='none';document.title=S._oldTitle||document.title;document.body.style.overflow=''}
@@ -406,14 +439,16 @@ function rInv(){
  const Ls={};
  h+=card(`<h3>Invoices (${list.length})</h3><div class="scroll"><table class="t"><thead><tr><th>No</th><th>Client</th><th>Period</th><th>Date</th><th class="num">Total</th><th>Status</th><th></th></tr></thead><tbody>${list.map(i=>{const L=Ls[i.clientId]||(Ls[i.clientId]=ledger(i.clientId)),x=L.map[i.id],st=statusOf(x);const ch=entriesChanged(i);
   return `<tr><td><b>${esc(i.no)}</b></td><td>${esc(client(i.clientId)?.name||i.clientName)}</td><td>${periodLabel(i.from,i.to)}${ch?'<br><span class="warn">⚠ daily entries changed after this invoice</span>':''}</td><td>${dmy(i.date)}</td><td class="num">${f2(i.total)}</td><td><span class="pill ${pillCls(st)}">${st}</span>${x.paid>0&&x.due>0?`<br><span class="muted">due ${f2(x.due)}</span>`:''}</td>
-  <td style="white-space:nowrap">${x.due>0.004?`<button class="btn s" style="background:var(--ok)" onclick="openRcv('${i.clientId}','${i.id}')">Receive</button> `:''}<button class="btn s" onclick="printInv('${i.id}')">PDF</button> <button class="btn g s" onclick="editInv('${i.id}')">Edit</button> <button class="btn r s" onclick="delInv('${i.id}')">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No invoices yet.</td></tr>'}</tbody></table></div>`);
+  <td style="white-space:nowrap">${x.due>0.004?`<button class="btn s" style="background:var(--ok)" onclick="openRcv('${i.clientId}','${i.id}')">Receive</button> `:''}<button class="btn s" onclick="printInv('${i.id}')">PDF</button> ${isDirect(client(i.clientId))?'':`<button class="btn g s" onclick="printInv('${i.id}','inv')" title="Invoice only, without delivery note">Invoice only</button>`} <button class="btn g s" onclick="editInv('${i.id}')">Edit</button> <button class="btn r s" onclick="delInv('${i.id}')">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No invoices yet.</td></tr>'}</tbody></table></div>`);
  return h;
 }
 function newDraft(){
  const s=db.settings,cid=S.invF||S.cid||db.clients[0].id,t=today();let[y,m]=t.split('-').map(Number);m--;if(m<1){m=12;y--}
  S.draft={id:null,clientId:client(cid)?cid:db.clients[0].id,from:ymd(y,m,1),to:ymd(y,m,daysIn(y,m)),date:t,no:s.prefix+s.nextNo,lines:[],showPrev:true};calcDraft();render();
 }
-function calcDraft(){const d=S.draft,c=client(d.clientId);d.lines=c.items.map(it=>({key:it.key,itemId:it.itemId,service:it.service,name:itemName(it.itemId),qty:qtyFromEntries(c.id,d.from,d.to,it.key),rate:+it.rate||0})).filter(l=>l.qty>0)}
+function calcDraft(){const d=S.draft,c=client(d.clientId);
+ if(isDirect(c)){d.lines=c.items.map(it=>({key:it.key,itemId:it.itemId,service:it.service,name:itemName(it.itemId),qty:0,rate:+it.rate||0}));return}
+ d.lines=c.items.map(it=>({key:it.key,itemId:it.itemId,service:it.service,name:itemName(it.itemId),qty:qtyFromEntries(c.id,d.from,d.to,it.key),rate:+it.rate||0})).filter(l=>l.qty>0)}
 function prevDues(d){const L=ledger(d.clientId);return r2(L.inv.filter(i=>i.id!=d.id&&i.date<=d.date).reduce((a,i)=>a+L.map[i.id].due,0))}
 function dPreset(k){const d=S.draft;const[y,m]=d.from.split('-').map(Number);const n=daysIn(y,m);if(k==1){d.from=ymd(y,m,1);d.to=ymd(y,m,n)}if(k==2){d.from=ymd(y,m,1);d.to=ymd(y,m,15)}if(k==3){d.from=ymd(y,m,16);d.to=ymd(y,m,n)}calcDraft();render()}
 function dMonth(mm,yy){const d=S.draft;let[y,m]=d.from.split('-').map(Number);if(mm)m=+mm;if(yy)y=+yy;d.from=ymd(y,m,1);d.to=ymd(y,m,daysIn(y,m));calcDraft();render()}
@@ -426,22 +461,25 @@ function draftHTML(){
  <div class="seg"><button onclick="dPreset(1)">Full month</button><button onclick="dPreset(2)">1–15</button><button onclick="dPreset(3)">16–end</button></div></div>
  <div class="row" style="margin-top:10px"><label>From<input type="date" value="${d.from}" onchange="dSet('from',this.value)"></label><label>To<input type="date" value="${d.to}" onchange="dSet('to',this.value)"></label><label>Invoice date<input type="date" value="${d.date}" onchange="dSet('date',this.value)"></label><label>Invoice no<input value="${esc(d.no)}" onchange="S.draft.no=this.value" style="width:130px"></label></div>
  <div class="scroll" style="margin-top:12px"><table class="t"><thead><tr><th>Item</th><th>Service</th><th>Qty</th><th>Rate</th><th class="num">Amount</th><th></th></tr></thead><tbody>
- ${d.lines.map((l,i)=>`<tr><td><input value="${esc(l.name)}" onchange="dLine(${i},'name',this.value)" style="width:150px"></td><td><select onchange="dLine(${i},'service',this.value)">${svcOpts(l.service)}</select></td><td><input type="number" inputmode="numeric" value="${l.qty}" onchange="dLine(${i},'qty',this.value)" style="width:80px"></td><td><input type="number" inputmode="decimal" step="0.01" value="${l.rate}" onchange="dLine(${i},'rate',this.value)" style="width:80px"></td><td class="num">${f2(l.qty*l.rate)}</td><td><button class="btn r s" onclick="S.draft.lines.splice(${i},1);render()">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No pieces found in daily entries for this period.</td></tr>'}
+ ${d.lines.map((l,i)=>`<tr><td><input value="${esc(l.name)}" onchange="dLine(${i},'name',this.value)" style="width:150px"></td><td><select onchange="dLine(${i},'service',this.value)">${svcOpts(l.service)}</select></td><td><input type="number" inputmode="numeric" value="${l.qty}" onchange="dLine(${i},'qty',this.value)" style="width:80px"></td><td><input type="number" inputmode="decimal" step="0.01" value="${l.rate}" onchange="dLine(${i},'rate',this.value)" style="width:80px"></td><td class="num">${f2(l.qty*l.rate)}</td><td><button class="btn r s" onclick="S.draft.lines.splice(${i},1);render()">✕</button></td></tr>`).join('')||`<tr><td colspan="6" class="muted">${isDirect(client(d.clientId))?'This client has no products set — add them in Clients.':'No pieces found in daily entries for this period.'}</td></tr>`}
  </tbody></table></div>
- <div class="row" style="margin-top:8px"><button class="btn g s" onclick="S.draft.lines.push({key:null,itemId:null,service:services()[0]||'',name:'Extra item',qty:1,rate:0});render()">+ Extra line</button><button class="btn g s" onclick="calcDraft();render()">↻ Recalculate from daily entries</button><label class="chk"><input type="checkbox" ${d.showPrev?'checked':''} onchange="S.draft.showPrev=this.checked;render()"> Show previous dues</label></div>
- ${d.lines.some(l=>!(+l.rate>0))?'<p class="warn" style="font-size:14px">⚠ Some lines have rate 0.00 — set the rate or remove the line before saving.</p>':''}
+ <div class="row" style="margin-top:8px"><button class="btn g s" onclick="S.draft.lines.push({key:null,itemId:null,service:services()[0]||'',name:'Extra item',qty:1,rate:0});render()">+ Extra line</button><button class="btn g s" onclick="${isDirect(client(d.clientId))?`if(confirm('Reset all quantities to 0?')){calcDraft();render()}`:'calcDraft();render()'}">${isDirect(client(d.clientId))?'↺ Reset quantities':'↻ Recalculate from daily entries'}</button><label class="chk"><input type="checkbox" ${d.showPrev?'checked':''} onchange="S.draft.showPrev=this.checked;render()"> Show previous dues</label></div>
+ ${isDirect(client(d.clientId))?'<p class="muted" style="font-size:14px;margin-top:10px">📝 <b>Direct invoice</b> — this client has no daily delivery entries. Type the total quantity for each product. Lines left at 0 are not printed.</p>':''}
+ ${d.lines.some(l=>+l.qty>0&&!(+l.rate>0))?'<p class="warn" style="font-size:14px">⚠ Some lines have rate 0.00 — set the rate or remove the line before saving.</p>':''}
  <div class="kpi" style="margin-top:12px"><div>Base<b>${f2(t.base)}</b></div><div>VAT ${s.vat}%<b>${f2(t.vat)}</b></div><div>Total<b>${f2(t.total)}</b></div><div>Previous dues<b>${f2(pd)}</b></div><div>Grand total<b>${f2(t.total+pd)}</b></div></div>
  <div class="row" style="margin-top:12px"><button class="btn" onclick="saveDraft(true)">Save & make PDF</button><button class="btn g" onclick="saveDraft(false)">Save</button><button class="btn g" onclick="S.draft=null;render()">Cancel</button></div>`);
 }
 function saveDraft(pr){
  const d=S.draft,s=db.settings,c=client(d.clientId);
- if(!d.lines.length)return alert('Invoice has no lines.');
+ const L=d.lines.filter(l=>+l.qty>0);
+ if(!L.length)return alert(isDirect(c)?'Enter quantity for at least one product.':'Invoice has no lines.');
  if(!d.no.trim())return alert('Enter invoice number.');
- const z=d.lines.filter(l=>!(+l.rate>0)).map(l=>l.name+' – '+l.service);if(z.length&&!confirm('These lines have rate 0.00:\n'+z.join('\n')+'\n\nSave anyway?'))return;
+ const z=L.filter(l=>!(+l.rate>0)).map(l=>l.name+' – '+l.service);if(z.length&&!confirm('These lines have rate 0.00:\n'+z.join('\n')+'\n\nSave anyway?'))return;
  if(d.from>d.to)return alert('From date is after To date.');
  if(db.invoices.some(i=>i.no==d.no.trim()&&i.id!=d.id))return alert('Invoice number '+d.no+' already exists.');
  const ov=db.invoices.find(i=>i.clientId==d.clientId&&i.id!=d.id&&i.from<=d.to&&i.to>=d.from);
  if(ov&&!confirm(`Warning: ${ov.no} already covers part of this period (${dmy(ov.from)}–${dmy(ov.to)}). Pieces may be billed twice. Save anyway?`))return;
+ d.lines=L;
  const inv={id:d.id||uid(),no:d.no.trim(),clientId:d.clientId,clientName:c.name,date:d.date,from:d.from,to:d.to,
   lines:d.lines.map(l=>({...l,amount:r2(l.qty*l.rate)})),vatRate:+s.vat,...totals(d.lines,+s.vat),prevDues:d.showPrev?prevDues(d):0};
  const ix=db.invoices.findIndex(i=>i.id==inv.id);
@@ -450,7 +488,11 @@ function saveDraft(pr){
 }
 function editInv(id){const i=db.invoices.find(x=>x.id==id);S.draft={id:i.id,clientId:i.clientId,from:i.from,to:i.to,date:i.date,no:i.no,lines:i.lines.map(l=>({...l})),showPrev:!!i.prevDues||true};render();window.scrollTo(0,0)}
 function delInv(id){const i=db.invoices.find(x=>x.id==id);if(confirm('Delete invoice '+i.no+'? This cannot be undone.')){db.invoices=db.invoices.filter(x=>x.id!=id);save();render()}}
-function printInv(id){const i=db.invoices.find(x=>x.id==id);preview(invHTML(i),`${client(i.clientId)?.name||i.clientName} ${i.no}`)}
+function printInv(id,mode){const i=db.invoices.find(x=>x.id==id),c=client(i.clientId);
+ const both=!isDirect(c)&&(mode?mode=='both':!(c&&c.pack=='inv'));
+ const html=invHTML(i)+(both&&c?dnHTML(c,i.from,i.to):'');
+ S._pvx=c&&!isDirect(c)?`<label><input type="checkbox" ${both?'checked':''} onchange="printInv('${i.id}',this.checked?'both':'inv')"> Include delivery note</label>`:'';
+ preview(html,`${c?.name||i.clientName} ${i.no}${both?' with Delivery Note':''}`)}
 
 /* ---------- payments ---------- */
 function rPay(){
@@ -538,12 +580,12 @@ function rClients(){
  let h='';
  if(S.editC)h+=clientForm();
  h+=card(`<div class="row" style="justify-content:space-between"><h3>Clients (${db.clients.length})</h3><button class="btn" onclick="editClient()">+ New client</button></div>
- <div class="scroll"><table class="t"><thead><tr><th>Name</th><th>Items & rates</th><th>Billing</th><th></th></tr></thead><tbody>${db.clients.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.trn?`<br><span class="muted">TRN ${esc(c.trn)}</span>`:''}</td><td class="muted">${c.items.map(i=>`${esc(itemName(i.itemId))} (${esc(i.service)}) ${f2(i.rate)}`).join(' · ')}</td><td>${esc(c.cycle||'')}</td><td style="white-space:nowrap"><button class="btn g s" onclick="editClient('${c.id}')">Edit</button> <button class="btn r s" onclick="delClient('${c.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No clients yet.</td></tr>'}</tbody></table></div>`);
+ <div class="scroll"><table class="t"><thead><tr><th>Name</th><th>Items & rates</th><th>Billing</th><th></th></tr></thead><tbody>${db.clients.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.trn?`<br><span class="muted">TRN ${esc(c.trn)}</span>`:''}</td><td class="muted">${c.items.map(i=>`${esc(itemName(i.itemId))} (${esc(i.service)}) ${f2(i.rate)}`).join(' · ')}</td><td>${esc(c.cycle||'')}${isDirect(c)?'<br><span class="pill Part">Direct invoice</span>':''}</td><td style="white-space:nowrap"><button class="btn g s" onclick="editClient('${c.id}')">Edit</button> <button class="btn r s" onclick="delClient('${c.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No clients yet.</td></tr>'}</tbody></table></div>`);
  h+=card(`<h3>Item list</h3><p class="muted">Rename here and it changes everywhere. Set rates per client in the client form.</p><div class="row">${db.items.map(i=>`<input value="${esc(i.name)}" onchange="renameItem('${i.id}',this.value)" style="width:150px">`).join('')}</div>
  <div class="row" style="margin-top:10px"><input id="newItem" placeholder="New item name"><button class="btn g" onclick="addItem()">+ Add item</button></div>`);
  return h;
 }
-function readHdr(){const c=S.editC;if(!$('#c_name'))return;c.name=$('#c_name').value;c.address=$('#c_addr').value;c.trn=$('#c_trn').value;c.contact=$('#c_ct').value;c.phone=$('#c_ph').value;c.email=$('#c_em').value;c.cycle=$('#c_cy').value;c.bankId=$('#c_bank').value}
+function readHdr(){const c=S.editC;if(!$('#c_name'))return;c.name=$('#c_name').value;c.address=$('#c_addr').value;c.trn=$('#c_trn').value;c.contact=$('#c_ct').value;c.phone=$('#c_ph').value;c.email=$('#c_em').value;c.cycle=$('#c_cy').value;c.bankId=$('#c_bank').value;c.pack=$('#c_pack').value;c.mode=$('#c_mode').value}
 function addItemInForm(){const v=$('#c_newItem').value.trim();if(!v)return;readHdr();
  let it=db.items.find(i=>i.name.toLowerCase()==v.toLowerCase());if(!it){it={id:uid(),name:v};db.items.push(it);save()}
  S.editC.items.push({key:uid(),itemId:it.id,service:$('#c_newSvc').value,rate:+$('#c_newRate').value||0});render()}
@@ -559,6 +601,8 @@ function clientForm(){
  <label>Company name *<input id="c_name" value="${esc(c.name)}" style="width:240px"></label><label>Address<input id="c_addr" value="${esc(c.address)}" style="width:240px"></label><label>Customer TRN (VAT no.)<input id="c_trn" value="${esc(c.trn)}" placeholder="15 digits"></label>
  <label>Contact person<input id="c_ct" value="${esc(c.contact)}"></label><label>Phone<input id="c_ph" value="${esc(c.phone)}"></label><label>Email<input id="c_em" value="${esc(c.email)}"></label>
  <label>Bank account on PDFs<select id="c_bank"><option value="">Default</option>${db.settings.banks.map(b=>`<option value="${b.id}" ${c.bankId==b.id?'selected':''}>${esc(b.label||b.bank)} (${esc(String(b.acc).slice(-4))})</option>`).join('')}<option value="none" ${c.bankId=='none'?'selected':''}>Don't show bank</option></select></label>
+ <label>Billing type<select id="c_mode"><option value="daily" ${c.mode!='direct'?'selected':''}>Daily delivery entries</option><option value="direct" ${c.mode=='direct'?'selected':''}>Direct invoice (no delivery note)</option></select></label>
+ <label>Invoice PDF<select id="c_pack"><option value="both" ${c.pack!='inv'?'selected':''}>Invoice + Delivery note (1 PDF)</option><option value="inv" ${c.pack=='inv'?'selected':''}>Invoice only</option></select></label>
  <label>Billing<select id="c_cy">${['Monthly','Every 15 days','Weekly'].map(x=>`<option ${x==c.cycle?'selected':''}>${x}</option>`).join('')}</select></label></div>
  <h3 style="margin-top:16px">Products, service & this client's rate (AED)</h3>
  <p class="muted">Same product can be added twice with different services, e.g. Shirt – Wash & Press and Shirt – Dry Clean. Order here = column order on the sheet & delivery note.</p>
@@ -578,6 +622,7 @@ function delClient(id){const c=client(id);const n=db.invoices.filter(i=>i.client
 
 /* ---------- settings ---------- */
 function rSet(){
+ if(isStaff())return cloudCard();
  const s=db.settings,f=(k,l,w)=>`<label>${l}<input value="${esc(s[k])}" onchange="setS('${k}',this.value)" style="width:${w||220}px"></label>`;
  return cloudCard()+card(`<h3>Company details (shown on all 3 PDFs)</h3><div class="row">${f('name','Company name',280)}${f('address','Address',300)}${f('phone','Phone 1',140)}${f('phone2','Phone 2',140)}${f('whatsapp','WhatsApp',140)}${f('email','Email')}${f('website','Website')}${f('trn','Company TRN (VAT no.)',200)}</div>
   <div class="row" style="margin-top:12px"><label>Logo<input type="file" accept="image/*" onchange="upImg(this,'logo')"></label>${s.logo?`<img src="${s.logo}" style="height:60px"><button class="btn r s" onclick="setS('logo','');render()">Remove</button>`:''}
@@ -590,9 +635,9 @@ function rSet(){
   ${s.banks.map(b=>`<div class="row" style="border-bottom:1px solid var(--ln);padding-bottom:10px;margin-bottom:10px">${['label:Short name (app only):150','holder:Account name:240','bank:Bank:160','currency:Currency:80','swift:SWIFT Code:130','acc:Account number:170','iban:IBAN:260'].map(x=>{const[k,l,w]=x.split(':');return `<label>${l}<input value="${esc(b[k])}" onchange="setBank('${b.id}','${k}',this.value)" style="width:${w}px"></label>`}).join('')}
   <label class="chk"><input type="radio" name="defb" ${s.defaultBank==b.id?'checked':''} onchange="setS('defaultBank','${b.id}')"> Default</label><button class="btn r s" onclick="delBank('${b.id}')">✕</button></div>`).join('')||'<p class="muted">No bank account added.</p>'}
   <button class="btn g" onclick="addBank()">+ Add bank account</button>`)
- +card(`<h3>Backup</h3><p class="muted">Everything is stored in this browser only. Download a backup every week and keep it in Google Drive/WhatsApp. To move to another device, download here and restore there.</p>
+ +card(`<h3>Backup</h3><p class="muted">${cloudOn()&&CL.sess?'Data is synced to Supabase. Still download a backup once a month (the free plan has no automatic backups) and keep it in Google Drive/WhatsApp.':'Everything is stored in this browser only. Download a backup every week and keep it in Google Drive/WhatsApp. To move to another device, download here and restore there.'}</p>
   <div class="row"><button class="btn" onclick="exportJSON()">Download backup</button><label>Restore from backup<input type="file" accept=".json,application/json" onchange="importJSON(this)"></label></div>
-  <div class="row" style="margin-top:14px"><button class="btn g" onclick="loadDemo()">Load demo client (Embody Fitness, Nov 2026)</button><button class="btn r" onclick="resetAll()">Erase all data</button></div>
+  <div class="row" style="margin-top:14px">${cloudOn()&&CL.sess?'':'<button class="btn g" onclick="loadDemo()">Load demo client (Embody Fitness, Nov 2026)</button>'}<button class="btn r" onclick="resetAll()">Erase all data</button></div>
   <p class="muted">Last backup: ${s.lastBackup?dmy(s.lastBackup.slice(0,10)):'never'}</p>`);
 }
 function setBank(id,k,v){db.settings.banks.find(b=>b.id==id)[k]=v.trim();save();toast('Saved')}
@@ -614,6 +659,8 @@ function loadDemo(){
  db.clients.push(c);db.entries[c.id]=E;save();S.cid=c.id;S.mode='month';S.month='2026-11';go('entry');toast('Demo loaded');
 }
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closePv();$('#rcv').style.display='none'}});
+function applySetup(){const m=location.hash.match(/^#setup=(.+)$/);if(!m)return;try{const c=JSON.parse(atob(decodeURIComponent(m[1])));if(c.u&&c.k){if(CL.url!=c.u||CL.key!=c.k){CL.url=c.u;CL.key=c.k;CL.sess=null;CL.snap=null;clSave()}setTimeout(()=>toast('Device set up — now log in'),300)}}catch(e){}history.replaceState(null,'',location.pathname)}
+applySetup();window.addEventListener('hashchange',()=>{applySetup();render()});
 render();
 if(cloudOn()&&CL.sess)sync(true);
 </script>
