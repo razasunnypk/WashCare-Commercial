@@ -289,6 +289,7 @@ function ledger(cid){
 }
 function statusOf(x){return x.due<=0.004?'Paid':x.paid>0?'Partially Paid':'Not Paid'}
 const pillCls=s=>s=='Paid'?'Paid':s=='Not Paid'?'Not':'Part';
+const vatFor=c=>c&&c.noVat?0:+db.settings.vat;
 function totals(lines,vat){const base=r2(lines.reduce((s,l)=>s+r2(l.qty*l.rate),0));const v=r2(base*vat/100);return{base,vat:v,total:r2(base+v)}}
 function periodLabel(from,to){
  const[fy,fm,fd]=from.split('-').map(Number),[ty,tm,td]=to.split('-').map(Number);
@@ -398,12 +399,12 @@ function invHTML(inv){
  const s=db.settings,c=client(inv.clientId)||{name:inv.clientName};
  const gt=r2(inv.total+(inv.prevDues||0));
  const due=addDays(inv.date,+s.terms||0);
- return `<div class="doc">${docHead(s.trn?'TAX INVOICE':'INVOICE')}
+ return `<div class="doc">${docHead(s.trn&&inv.vatRate>0?'TAX INVOICE':'INVOICE')}
  <div class="dmeta"><div>To: <b>${esc(c.name)}</b>${c.address?`<br>${esc(c.address)}`:''}${c.trn?`<br>TRN: ${esc(c.trn)}`:''}</div><div style="text-align:right">Invoice No: <b style="font-size:15px;color:#2f7dc1">${esc(inv.no)}</b><br>Date: <b>${dmy(inv.date)}</b><br>Due date: <b>${dmy(due)}</b></div></div>
  <div class="dsec"><h4>Service Details: ${esc(invSvcs(inv).join(' / '))}</h4>${esc(s.serviceDesc)}<br>Billing Period: <b>${dmy(inv.from)} to ${dmy(inv.to)}</b></div>
  <table class="pt" style="margin-top:8px"><thead><tr><th style="width:9mm">No</th><th style="text-align:left">Product</th><th>Service</th><th>Qty</th><th>Rate (AED)</th><th>Amount (AED)</th></tr></thead>
  <tbody>${inv.lines.map((l,k)=>`<tr><td>${k+1}</td><td class="l">${esc(l.name)}</td><td>${esc(l.service||'')}</td><td>${l.qty}</td><td class="r">${f2(l.rate)}</td><td class="r">${f2(l.amount)}</td></tr>`).join('')}</tbody></table>
- <table class="sumt"><tr><td>Base Amount</td><td>${f2(inv.base)} AED</td></tr><tr><td>(+) VAT ${inv.vatRate}%</td><td>${f2(inv.vat)} AED</td></tr><tr><td><b>Total</b></td><td><b>${f2(inv.total)} AED</b></td></tr>${inv.prevDues?`<tr><td>Previous Dues</td><td>${f2(inv.prevDues)} AED</td></tr>`:''}<tr class="gt"><td>Grand Total</td><td>${f2(gt)} AED</td></tr></table>
+ <table class="sumt"><tr><td>Base Amount</td><td>${f2(inv.base)} AED</td></tr>${inv.vatRate>0?`<tr><td>(+) VAT ${inv.vatRate}%</td><td>${f2(inv.vat)} AED</td></tr>`:''}<tr><td><b>Total</b></td><td><b>${f2(inv.total)} AED</b></td></tr>${inv.prevDues?`<tr><td>Previous Dues</td><td>${f2(inv.prevDues)} AED</td></tr>`:''}<tr class="gt"><td>Grand Total</td><td>${f2(gt)} AED</td></tr></table>
  <div class="dsec"><h4>Payment Options</h4>Payment is due within ${+s.terms||0} days from the invoice date. You can pay via:<ul>${lines2arr(s.payOpts).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  ${bankBlock(c)}
  <div class="foot"><div class="dsec"><h4>Notes</h4><ul>${lines2arr(s.notes).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${sigBlock('Authorised Signature')}</div></div>`;
@@ -458,7 +459,7 @@ function dMonth(mm,yy){const d=S.draft;let[y,m]=d.from.split('-').map(Number);if
 function dSet(k,v){S.draft[k]=v;if(k=='clientId'||k=='from'||k=='to')calcDraft();render()}
 function dLine(i,k,v){const l=S.draft.lines[i];l[k]=(k=='name'||k=='service')?v:Math.max(0,+v||0);render()}
 function draftHTML(){
- const d=S.draft,s=db.settings,t=totals(d.lines,+s.vat),pd=d.showPrev?prevDues(d):0;
+ const d=S.draft,s=db.settings,dv=vatFor(client(d.clientId)),t=totals(d.lines,dv),pd=d.showPrev?prevDues(d):0;
  return card(`<h3>${d.id?'Edit':'New'} invoice</h3>
  <div class="row"><label>Client<select onchange="dSet('clientId',this.value)">${clientOpts(d.clientId)}</select></label>${monthPick(d.from.slice(0,7),'dMonth')}
  <div class="seg"><button onclick="dPreset(1)">Full month</button><button onclick="dPreset(2)">1–15</button><button onclick="dPreset(3)">16–end</button></div></div>
@@ -469,7 +470,7 @@ function draftHTML(){
  <div class="row" style="margin-top:8px"><button class="btn g s" onclick="S.draft.lines.push({key:null,itemId:null,service:services()[0]||'',name:'Extra item',qty:1,rate:0});render()">+ Extra line</button><button class="btn g s" onclick="${isDirect(client(d.clientId))?`if(confirm('Reset all quantities to 0?')){calcDraft();render()}`:'calcDraft();render()'}">${isDirect(client(d.clientId))?'↺ Reset quantities':'↻ Recalculate from daily entries'}</button><label class="chk"><input type="checkbox" ${d.showPrev?'checked':''} onchange="S.draft.showPrev=this.checked;render()"> Show previous dues</label></div>
  ${isDirect(client(d.clientId))?'<p class="muted" style="font-size:14px;margin-top:10px">📝 <b>Direct invoice</b> — this client has no daily delivery entries. Type the total quantity for each product. Lines left at 0 are not printed.</p>':''}
  ${d.lines.some(l=>+l.qty>0&&!(+l.rate>0))?'<p class="warn" style="font-size:14px">⚠ Some lines have rate 0.00 — set the rate or remove the line before saving.</p>':''}
- <div class="kpi" style="margin-top:12px"><div>Base<b>${f2(t.base)}</b></div><div>VAT ${s.vat}%<b>${f2(t.vat)}</b></div><div>Total<b>${f2(t.total)}</b></div><div>Previous dues<b>${f2(pd)}</b></div><div>Grand total<b>${f2(t.total+pd)}</b></div></div>
+ <div class="kpi" style="margin-top:12px"><div>Base<b>${f2(t.base)}</b></div><div>VAT ${dv}%${dv?'':' <span class="pill Part">No VAT client</span>'}<b>${f2(t.vat)}</b></div><div>Total<b>${f2(t.total)}</b></div><div>Previous dues<b>${f2(pd)}</b></div><div>Grand total<b>${f2(t.total+pd)}</b></div></div>
  <div class="row" style="margin-top:12px"><button class="btn" onclick="saveDraft(true)">Save & make PDF</button><button class="btn g" onclick="saveDraft(false)">Save</button><button class="btn g" onclick="S.draft=null;render()">Cancel</button></div>`);
 }
 function saveDraft(pr){
@@ -484,7 +485,7 @@ function saveDraft(pr){
  if(ov&&!confirm(`Warning: ${ov.no} already covers part of this period (${dmy(ov.from)}–${dmy(ov.to)}). Pieces may be billed twice. Save anyway?`))return;
  d.lines=L;
  const inv={id:d.id||uid(),no:d.no.trim(),clientId:d.clientId,clientName:c.name,date:d.date,from:d.from,to:d.to,
-  lines:d.lines.map(l=>({...l,amount:r2(l.qty*l.rate)})),vatRate:+s.vat,...totals(d.lines,+s.vat),prevDues:d.showPrev?prevDues(d):0};
+  lines:d.lines.map(l=>({...l,amount:r2(l.qty*l.rate)})),vatRate:vatFor(c),...totals(d.lines,vatFor(c)),prevDues:d.showPrev?prevDues(d):0};
  const ix=db.invoices.findIndex(i=>i.id==inv.id);
  if(ix>=0)db.invoices[ix]=inv;else{db.invoices.push(inv);const mt=inv.no.match(/(\d+)$/);if(mt&&inv.no.startsWith(s.prefix)&&+mt[1]>=+s.nextNo)s.nextNo=+mt[1]+1}
  save();S.draft=null;render();toast('Invoice saved');if(pr)printInv(inv.id);
@@ -583,12 +584,12 @@ function rClients(){
  let h='';
  if(S.editC)h+=clientForm();
  h+=card(`<div class="row" style="justify-content:space-between"><h3>Clients (${db.clients.length})</h3><button class="btn" onclick="editClient()">+ New client</button></div>
- <div class="scroll"><table class="t"><thead><tr><th>Name</th><th>Items & rates</th><th>Billing</th><th></th></tr></thead><tbody>${db.clients.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.trn?`<br><span class="muted">TRN ${esc(c.trn)}</span>`:''}</td><td class="muted">${c.items.map(i=>`${esc(itemName(i.itemId))} (${esc(i.service)}) ${f2(i.rate)}`).join(' · ')}</td><td>${esc(c.cycle||'')}${isDirect(c)?'<br><span class="pill Part">Direct invoice</span>':''}</td><td style="white-space:nowrap"><button class="btn g s" onclick="editClient('${c.id}')">Edit</button> <button class="btn r s" onclick="delClient('${c.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No clients yet.</td></tr>'}</tbody></table></div>`);
+ <div class="scroll"><table class="t"><thead><tr><th>Name</th><th>Items & rates</th><th>Billing</th><th></th></tr></thead><tbody>${db.clients.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.trn?`<br><span class="muted">TRN ${esc(c.trn)}</span>`:''}</td><td class="muted">${c.items.map(i=>`${esc(itemName(i.itemId))} (${esc(i.service)}) ${f2(i.rate)}`).join(' · ')}</td><td>${esc(c.cycle||'')}${isDirect(c)?'<br><span class="pill Part">Direct invoice</span>':''}${c.noVat?'<br><span class="pill Not">No VAT</span>':''}</td><td style="white-space:nowrap"><button class="btn g s" onclick="editClient('${c.id}')">Edit</button> <button class="btn r s" onclick="delClient('${c.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No clients yet.</td></tr>'}</tbody></table></div>`);
  h+=card(`<h3>Item list</h3><p class="muted">Rename here and it changes everywhere. Set rates per client in the client form.</p><div class="row">${db.items.map(i=>`<input value="${esc(i.name)}" onchange="renameItem('${i.id}',this.value)" style="width:150px">`).join('')}</div>
  <div class="row" style="margin-top:10px"><input id="newItem" placeholder="New item name"><button class="btn g" onclick="addItem()">+ Add item</button></div>`);
  return h;
 }
-function readHdr(){const c=S.editC;if(!$('#c_name'))return;c.name=$('#c_name').value;c.address=$('#c_addr').value;c.trn=$('#c_trn').value;c.contact=$('#c_ct').value;c.phone=$('#c_ph').value;c.email=$('#c_em').value;c.cycle=$('#c_cy').value;c.bankId=$('#c_bank').value;c.pack=$('#c_pack').value;c.mode=$('#c_mode').value}
+function readHdr(){const c=S.editC;if(!$('#c_name'))return;c.name=$('#c_name').value;c.address=$('#c_addr').value;c.trn=$('#c_trn').value;c.contact=$('#c_ct').value;c.phone=$('#c_ph').value;c.email=$('#c_em').value;c.cycle=$('#c_cy').value;c.bankId=$('#c_bank').value;c.pack=$('#c_pack').value;c.mode=$('#c_mode').value;c.noVat=$('#c_vat').value=='no'}
 function addItemInForm(){const v=$('#c_newItem').value.trim();if(!v)return;readHdr();
  let it=db.items.find(i=>i.name.toLowerCase()==v.toLowerCase());if(!it){it={id:uid(),name:v};db.items.push(it);save()}
  S.editC.items.push({key:uid(),itemId:it.id,service:$('#c_newSvc').value,rate:+$('#c_newRate').value||0});render()}
@@ -604,6 +605,7 @@ function clientForm(){
  <label>Company name *<input id="c_name" value="${esc(c.name)}" style="width:240px"></label><label>Address<input id="c_addr" value="${esc(c.address)}" style="width:240px"></label><label>Customer TRN (VAT no.)<input id="c_trn" value="${esc(c.trn)}" placeholder="15 digits"></label>
  <label>Contact person<input id="c_ct" value="${esc(c.contact)}"></label><label>Phone<input id="c_ph" value="${esc(c.phone)}"></label><label>Email<input id="c_em" value="${esc(c.email)}"></label>
  <label>Bank account on PDFs<select id="c_bank"><option value="">Default</option>${db.settings.banks.map(b=>`<option value="${b.id}" ${c.bankId==b.id?'selected':''}>${esc(b.label||b.bank)} (${esc(String(b.acc).slice(-4))})</option>`).join('')}<option value="none" ${c.bankId=='none'?'selected':''}>Don't show bank</option></select></label>
+ <label>VAT<select id="c_vat"><option value="" ${!c.noVat?'selected':''}>Charge VAT (${db.settings.vat}%)</option><option value="no" ${c.noVat?'selected':''}>No VAT for this client</option></select></label>
  <label>Billing type<select id="c_mode"><option value="daily" ${c.mode!='direct'?'selected':''}>Daily delivery entries</option><option value="direct" ${c.mode=='direct'?'selected':''}>Direct invoice (no delivery note)</option></select></label>
  <label>Invoice PDF<select id="c_pack"><option value="both" ${c.pack!='inv'?'selected':''}>Invoice + Delivery note (1 PDF)</option><option value="inv" ${c.pack=='inv'?'selected':''}>Invoice only</option></select></label>
  <label>Billing<select id="c_cy">${['Monthly','Every 15 days','Weekly'].map(x=>`<option ${x==c.cycle?'selected':''}>${x}</option>`).join('')}</select></label></div>
