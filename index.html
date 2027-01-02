@@ -104,17 +104,20 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:12px}
 .sig{text-align:center;min-width:55mm}
 .sig img{max-height:22mm;max-width:55mm}
-.dn-doc .dh img{height:56px}
-.dn-doc .dh .co{font-size:11px}
-.dn-doc .dh .co b{font-size:18px}
-.dn-doc .dtitle{margin:6px 0 2px;font-size:15px}
-.dn-doc .dmeta{margin:4px 0 6px}
-.dn-doc .pt th{padding:3px 3px;font-size:10.5px}
-.dn-doc .dn td{padding:1.4px 4px;font-size:10.5px}
+.dn-doc{line-height:1.15}
+.dn-doc .dh{padding-bottom:5px}
+.dn-doc .dh img{height:48px}
+.dn-doc .dh .co{font-size:10px}
+.dn-doc .dh .co b{font-size:16px}
+.dn-doc .dtitle{margin:4px 0 1px;font-size:14px}
+.dn-doc .dmeta{margin:2px 0 4px;font-size:11.5px}
+.dn-doc .pt th{padding:2px 2px;font-size:10px;line-height:1.1}
+.dn-doc .dn td{padding:0 4px;height:4.6mm;font-size:10px}
 .dn-doc .dn tr.tot td{padding:3px 4px}
 .dn-foot{margin-top:8px;break-inside:avoid;page-break-inside:avoid}
 .dn-foot .sig{min-width:46mm}
-.dn-foot .sig img{max-height:13mm;max-width:46mm}
+.dn-foot .sig img{max-height:11mm;max-width:46mm}
+.dn-foot .dsec{font-size:10.5px}
 .dn-doc{break-inside:avoid;page-break-inside:avoid}
 .sig .sl{border-top:1px solid #333;padding-top:3px;margin-top:4px}
 .small{font-size:10.5px;color:#444}
@@ -125,6 +128,7 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
   #pv{display:block!important;position:static;background:#fff;overflow:visible}
   #print{padding:0}
   #print .doc{box-shadow:none;padding:0;margin:0;width:auto;zoom:1!important}
+  #print .doc.dn-doc{zoom:.94!important}
 }
 </style>
 </head>
@@ -325,6 +329,7 @@ function render(){
  const tabs=isStaff()?[['entry','Daily Entry'],['set','My Account']]:TABS;if(!tabs.some(t=>t[0]==S.tab))S.tab='entry';
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
  let h='';setSync(syncMsg);
+ if(CL.sess&&/^#setup=/.test(location.hash))history.replaceState(null,'',location.pathname);
  if(cloudOn()&&!CL.sess){$('#app').innerHTML=loginView();return}
  const lb=db.settings.lastBackup,cl=cloudOn()&&CL.sess;
  const hasData=!isStaff()&&(db.clients.length||db.invoices.length);
