@@ -122,18 +122,18 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
 .sig .sl{border-top:1px solid #333;padding-top:3px;margin-top:4px}
 .small{font-size:10.5px;color:#444}
 @media print{
-  @page{size:A4;margin:8mm}
+  @page{size:A4;margin:0}
   body{background:#fff}
   header,nav,main,#toast,#pv .bar,.banner{display:none!important}
   #pv{display:block!important;position:static;background:#fff;overflow:visible}
   #print{padding:0}
-  #print .doc{box-shadow:none;padding:0;margin:0;width:auto;zoom:1!important}
+  #print .doc{box-shadow:none;padding:10mm 11mm;margin:0;width:auto;zoom:1!important;box-sizing:border-box}
   #print .doc.dn-doc{zoom:.94!important}
 }
 </style>
 </head>
 <body>
-<header><h1>Washcare <small>Commercial Billing</small></h1><span class="muted" style="color:#dbe9f5" id="hdr"></span></header>
+<header><h1>Washcare <small>Commercial Billing</small> <small style="font-size:11px;opacity:.6">v3.2</small></h1><span class="muted" style="color:#dbe9f5" id="hdr"></span></header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <div id="pv"><div class="bar"><span id="pvt"></span><span id="pvx" style="flex:0 0 auto"></span><button class="btn" onclick="window.print()">Print / Save PDF</button><button class="btn g" onclick="closePv()">Close</button></div><div id="print"></div></div>
@@ -444,6 +444,7 @@ function soaHTML(cid){
 function invSvcs(inv){return [...new Set(inv.lines.map(l=>l.service).filter(Boolean))]}
 function svcOpts(sel){const a=services();if(sel&&!a.includes(sel))a.push(sel);return a.map(x=>`<option ${x==sel?'selected':''}>${esc(x)}</option>`).join('')}
 function preview(html,title){
+ if(/^#setup=/.test(location.hash)&&CL.sess)history.replaceState(null,'',location.pathname);
  $('#print').innerHTML=html;$('#pvt').textContent=title;$('#pv').style.display='block';
  S._oldTitle=S._oldTitle||document.title;document.title=title.replace(/[\/\\:*?"<>|]/g,'-');
  const z=Math.min(1,(window.innerWidth-16)/(210*3.78+76));document.querySelectorAll('#print .doc').forEach(d=>d.style.zoom=z);$('#pvx').innerHTML=S._pvx||'';S._pvx='';
