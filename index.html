@@ -128,12 +128,24 @@ table.t td{border-bottom:1px solid var(--ln);padding:7px 6px;vertical-align:midd
   #pv{display:block!important;position:static;background:#fff;overflow:visible}
   #print{padding:0}
   #print .doc{box-shadow:none;padding:10mm 11mm;margin:0;width:auto;zoom:1!important;box-sizing:border-box}
-  #print .doc.dn-doc{zoom:.94!important}
+  #print .doc.dn-doc{height:296mm;display:flex;flex-direction:column;overflow:hidden}
+  #print .dn-doc .dn-wrap{flex:1 1 auto;display:flex;min-height:0}
+  #print .dn-doc .dn-wrap table{height:100%}
+  #print .dn-doc .dn td{height:auto;font-size:12px}
+  #print .dn-doc .pt th{font-size:11.5px;padding:4px 3px}
+  #print .dn-doc .dh img{height:64px}
+  #print .dn-doc .dh .co{font-size:11.5px}
+  #print .dn-doc .dh .co b{font-size:19px}
+  #print .dn-doc .dtitle{font-size:16px;margin:6px 0 3px}
+  #print .dn-doc .dmeta{font-size:12.5px;margin:4px 0 6px}
+  #print .dn-foot{margin-top:10px}
+  #print .dn-foot .dsec{font-size:11.5px}
+  #print .dn-foot .sig img{max-height:14mm}
 }
 </style>
 </head>
 <body>
-<header><h1>Washcare <small>Commercial Billing</small> <small style="font-size:11px;opacity:.6">v3.2</small></h1><span class="muted" style="color:#dbe9f5" id="hdr"></span></header>
+<header><h1>Washcare <small>Commercial Billing</small> <small style="font-size:11px;opacity:.6">v3.3</small></h1><span class="muted" style="color:#dbe9f5" id="hdr"></span></header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <div id="pv"><div class="bar"><span id="pvt"></span><span id="pvx" style="flex:0 0 auto"></span><button class="btn" onclick="window.print()">Print / Save PDF</button><button class="btn g" onclick="closePv()">Close</button></div><div id="print"></div></div>
@@ -406,8 +418,8 @@ function dnHTML(c,from,to){
  const full=periodLabel(from,to)==`${MONL[fm-1]} ${fy}`;
  return `<div class="doc dn-doc">${docHead('DELIVERY NOTE')}
  <div class="dmeta"><div>Client's Name: <b>${esc(c.name)}</b></div>${full?`<div>Month: <b>${MON[fm-1]}</b> &nbsp; Year: <b>${fy}</b></div>`:`<div>Period: <b>${dmy(from)} – ${dmy(to)}</b></div>`}</div>
- <table class="pt dn" style="${c.items.length>9?'font-size:10px':''}"><thead><tr><th>No</th><th>Date</th>${c.items.map(i=>`<th>${lineHead(c,i)}</th>`).join('')}</tr></thead>
- <tbody>${rows}<tr class="tot"><td colspan="2">Total</td>${c.items.map(i=>`<td>${tot[i.key]}</td>`).join('')}</tr></tbody></table>
+ <div class="dn-wrap"><table class="pt dn" style="${c.items.length>9?'font-size:10px':''}"><thead><tr><th>No</th><th>Date</th>${c.items.map(i=>`<th>${lineHead(c,i)}</th>`).join('')}</tr></thead>
+ <tbody>${rows}<tr class="tot"><td colspan="2">Total</td>${c.items.map(i=>`<td>${tot[i.key]}</td>`).join('')}</tr></tbody></table></div>
  <div class="foot dn-foot"><div class="dsec" style="margin-top:0;max-width:72mm"><h4>Management</h4>${esc(s.dnNote)}<div class="small" style="margin-top:4px">${[s.whatsapp&&'WhatsApp: '+s.whatsapp,(s.phone2||s.phone)&&'Call: '+(s.phone2||s.phone),s.email,s.website].filter(Boolean).map(esc).join(' · ')}</div></div>
  <div style="display:flex;gap:8mm">${sigBlock('Delivered by ('+s.name.replace(/ (LLC|L\.L\.C\.?)$/i,'')+')')}${sigBlock("Received by (client) — name & sign",true)}</div></div></div>`;
 }
